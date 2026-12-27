@@ -1,0 +1,1 @@
+{"name":"gas-chemical-workflow","version":"1.0.0","private":true,"scripts":{"test":"node --test checks/workflow-source.test.cjs","test:webkit":"node checks/workflow-browser.cjs"},"devDependencies":{"playwright":"1.58.2"}}

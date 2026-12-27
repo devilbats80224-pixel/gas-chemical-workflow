@@ -1,0 +1,42 @@
+name: Independent workflow CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  mobile-webkit:
+    name: Clean workflow and isolated storage regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Clean-source and storage contract
+        run: npm test
+      - name: Install pinned WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Actual isolated mobile workflow regression
+        env:
+          WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:webkit 2>&1 | tee "$RUNNER_TEMP/workflow-mobile.log" || {
+            printf '### Failed: actual isolated mobile workflow regression\nExpected: no seeded orders or data loss; existing synthetic employee and new synthetic form record reopen unchanged.\nActual: first closed stage above; no live records used.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - name: Publish invented UI illustrations only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workflow-synthetic-sop
+          path: ${{ runner.temp }}/workflow-synthetic-sop/*.png
+          if-no-files-found: error
+          retention-days: 7
