@@ -3,13 +3,28 @@ async function captureRedBox({page,locator,dir,step,device}){
  assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
  await locator.waitFor({state:'visible',timeout:10000});await locator.scrollIntoViewIfNeeded();
  const helper=await locator.evaluate(e=>{
-  const r=e.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,left=Math.max(3,r.left-3),top=Math.max(3,r.top-3),right=Math.min(vw-3,r.right+3),bottom=Math.min(vh-3,r.bottom+3);
+  let r=e.getBoundingClientRect();
+  const vw=innerWidth,vh=innerHeight;
+  // For wide controls highlight their exact printable label, not a long empty toolbar.
+  if(r.width>400){
+   if(e.tagName==='BUTTON'||e.tagName==='A'){
+    const range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();
+    if(text.width>0&&text.width<400&&text.height>0)r=text;
+   }else if(e.labels?.length===1){
+    const label=e.labels[0].getBoundingClientRect();
+    if(label.width>0&&label.width<400&&label.height>0)r=label;
+   }
+  }
+  const left=Math.max(3,r.left-3),top=Math.max(3,r.top-3),right=Math.min(vw-3,r.right+3),bottom=Math.min(vh-3,r.bottom+3);
   if(right-left<8||bottom-top<8)return null;
   const marker=document.createElement('div');marker.id='synthetic-sop-redbox';marker.setAttribute('aria-hidden','true');Object.assign(marker.style,{position:'fixed',left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px',boxSizing:'border-box',border:'3px solid rgb(220, 0, 0)',borderRadius:'5px',pointerEvents:'none',zIndex:'2147483647'});document.body.appendChild(marker);
-  const rr=marker.getBoundingClientRect();return {width:rr.width,height:rr.height,color:getComputedStyle(marker).borderTopColor};
+  const rr=marker.getBoundingClientRect();const width=Math.min(vw,Math.max(360,Math.ceil(rr.width+48))),height=Math.min(vh,Math.max(220,Math.ceil(rr.height+150)));
+  const x=Math.max(0,Math.min(vw-width,Math.floor(rr.left+rr.width/2-width/2))),y=Math.max(0,Math.min(vh-height,Math.floor(rr.top+rr.height/2-height/2)));
+  if(rr.left<x||rr.right>x+width||rr.top<y||rr.bottom>y+height)return null;
+  return {width:rr.width,height:rr.height,color:getComputedStyle(marker).borderTopColor,clip:{x:x+scrollX,y:y+scrollY,width,height}};
  });
  assert.ok(helper&&helper.width>0&&helper.height>0);assert.equal(helper.color,'rgb(220, 0, 0)');fs.mkdirSync(dir,{recursive:true});
- try{await page.screenshot({path:path.join(dir,'step-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('#synthetic-sop-redbox').evaluate(e=>e.remove());}
+ try{await page.screenshot({path:path.join(dir,'step-'+step+'-'+device+'.png'),animations:'disabled',scale:'css',clip:helper.clip});}finally{await page.locator('#synthetic-sop-redbox').evaluate(e=>e.remove());}
  assert.equal(await page.locator('#synthetic-sop-redbox').count(),0);
 }
 module.exports={captureRedBox};
