@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,devices}=require('playwright');const {captureRedBox}=require('./sop-redbox.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,chromium,devices}=require('playwright');const {captureRedBox}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const oldBlock=`        if (!state.meta || !state.meta.initialized_at) {
           state = createEmptyState();
@@ -51,6 +51,35 @@ async function capturePairedSop(browser,base,mark){
  }
  console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:9,devices:2,synthetic:true,workOrdersCreated:0}));
 }
+async function responsiveMatrix(existing,base,mark){
+ for(const [engine,launcher,device] of [['webkit',null,'iPhone 13'],['chromium',chromium,'Pixel 7']]){
+  const br=launcher?await launcher.launch():existing;
+  try{for(const width of [320,375,390,430]){
+   mark('responsive-'+engine+'-'+width);const c=await br.newContext({...devices[device],viewport:{width,height:720},serviceWorkers:'block'});
+   let outward=0;
+   try{
+    await c.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
+    const p=await c.newPage();await p.goto(base+newer);assert.equal(await p.evaluate(()=>innerWidth),width);
+    await p.locator('[data-page="admin"]').click();
+    for(const [field,value] of Object.entries({'emp-id':'MOBILE-TEST','name':'虛構測試人員','dept':'測試部門','phone':'0000000000'})){
+     const input=p.locator('#employee-form-'+field);await input.fill(value);
+     assert(await input.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1}),'employee form overflows');
+    }
+    await p.locator('#btn-employee-add').click();assert.deepEqual(ids(await waitState(p,1)),['MOBILE-TEST']);
+    await p.locator('#employee-search').fill('MOBILE-TEST');await p.locator('#employee-table-body').getByText('MOBILE-TEST',{exact:true}).waitFor({state:'visible'});
+    await p.locator('[data-page="new-order"]').click();await p.locator('#page-new-order').waitFor({state:'visible'});assert.equal((await idb(p)).work_orders.length,0);
+    await p.locator('[data-page="today-list"]').click();await p.locator('#page-today-list').waitFor({state:'visible'});assert.equal(outward,0);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'app horizontal overflow');
+    const host='https://guide.test/';
+    await p.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+    await p.goto(host);await p.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));await p.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
+    assert.equal(await p.getByText('電腦操作',{exact:true}).count(),9);assert.equal(await p.getByText('手機操作',{exact:true}).count(),9);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.images].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
+    console.log(JSON.stringify({stage:'responsive-current-app',engine,width,employee:true,history:true,guide:true,workOrdersCreated:0,externalRequests:0}));
+   }finally{await c.close();}
+  }}finally{if(launcher)await br.close();}
+ }
+}
 (async()=>{let browser,stage='launch',dev='';const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:dev}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
  for(const d of ['iPhone SE','iPhone 13']){dev=d;const make=async()=>{const c=await browser.newContext({...devices[d],serviceWorkers:'block'});let outward=0;await c.route(/^https?:/u,r=>[base+old,base+newer,base+seed].includes(r.request().url())&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));return {c,check:()=>assert.equal(outward,0)};};
  let a,b,c;try{
@@ -65,4 +94,5 @@ async function capturePairedSop(browser,base,mark){
  c.check();console.log(JSON.stringify({device:d,oldBootOverwritesSyntheticEmployee:true,freshEmpty:true,oldOriginPreserved:true,actualEmployeeAdded:true,reopenVerified:true,workOrdersCreated:0,externalRequests:0}));
  }finally{await a?.c.close();await b?.c.close();await c?.c.close();}}
  await capturePairedSop(browser,base,mark);
+ await responsiveMatrix(browser,base,mark);
 }catch(e){console.error(JSON.stringify({stage:'workflow-browser-held',firstFailure:stage,device:dev,error:e.name,detail:String(e.message).split('\n')[0].slice(0,160)}));process.exitCode=1;}finally{await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();
