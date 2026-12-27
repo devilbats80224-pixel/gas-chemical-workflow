@@ -37,6 +37,7 @@ async function empty(p){
   await nav('admin').click();
   await img('20',p.locator('#terminal-mode-select'),'終端角色設定');
   await img('21',p.locator(device==='mobile'?'#sync-folder-status':'#btn-choose-sync-folder'),device==='mobile'?'手機同步功能支援狀態':'選擇同步根資料夾入口');
+  await img('35',p.locator('#btn-scan-sync-now').locator('..'),'同步設定與重掃／補送／權限檢查／清理紀錄控制組，未操作');
   await img('02',p.locator('#employee-form-emp-id'),'員工主檔工號欄位（空白）');
   await img('03',p.locator('#btn-employee-add'),'新增員工入口（不送出）');
   await img('04',p.locator('#employee-search'),'員工查詢（零資料）');
