@@ -84,7 +84,7 @@ async function responsiveMatrix(existing,base,mark){
     const host='https://guide.test/';
     await p.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^(?:context-\d\d-(?:desktop|mobile)|original-(?:new-order|admin-overview-mid)-desktop)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
     await p.goto(host);await p.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));await p.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await p.locator('figure.shot.desktop').count(),18);assert.equal(await p.locator('figure.shot.mobile').count(),19);
+    assert.equal(await p.locator('figure.shot.desktop').count(),19);assert.equal(await p.locator('figure.shot.mobile').count(),20);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.images].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,employee:true,history:true,guide:true,workOrdersCreated:0,externalRequests:0}));
    }finally{await c.close();}

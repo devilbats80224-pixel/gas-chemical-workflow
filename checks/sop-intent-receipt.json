@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "b5e2fd295b0a1e9e9af5c8fbb5edb2f4737945f5",
+  "captureRun": 52143481425,
+  "artifactId": 17989996172,
+  "artifactDigest": "sha256:96a244cf41190d00e2066788dfdb2d54d847dd96e3edf0847742fc71fe540af9",
+  "devices": {
+    "desktop": {
+      "schema": "gas-chemical-public-default-ui-v1",
+      "appSha256": "a5a5fd9cd2184b6b36ef967b291723ab5dfd8b7b209f2251d721e9d23c8594d8",
+      "device": "desktop",
+      "employeeCount": 0,
+      "workOrderCount": 0,
+      "externalRequests": 0,
+      "publicDefaultOnly": true,
+      "images": [
+        {
+          "name": "context-35-desktop.png",
+          "label": "同步設定與重掃／補送／權限檢查／清理紀錄控制組，未操作",
+          "sha256": "53ab52ad16a6603fc69e2eb5debb36387798d697658e8857efaf3f91f98f9e75",
+          "width": 1280,
+          "height": 900
+        }
+      ]
+    },
+    "mobile": {
+      "schema": "gas-chemical-public-default-ui-v1",
+      "appSha256": "a5a5fd9cd2184b6b36ef967b291723ab5dfd8b7b209f2251d721e9d23c8594d8",
+      "device": "mobile",
+      "employeeCount": 0,
+      "workOrderCount": 0,
+      "externalRequests": 0,
+      "publicDefaultOnly": true,
+      "images": [
+        {
+          "name": "context-35-mobile.png",
+          "label": "同步設定與重掃／補送／權限檢查／清理紀錄控制組，未操作",
+          "sha256": "b96c7464db6ba1b1da65f988557ba24c86793d959f5b952fab6165f7504e3263",
+          "width": 390,
+          "height": 664
+        }
+      ]
+    }
+  }
+}
