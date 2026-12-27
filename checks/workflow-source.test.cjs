@@ -1,7 +1,19 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 test('exact independent clean app preserves storage, no automatic demo or embedded records',()=>{
- assert.equal(crypto.createHash('sha256').update(html).digest('hex'),'1dd6527608f8f462ce2b39f118559bfd148f809f67ec1f4ef38fa113857f0afd');
+ const priorFilter=`      function collectTodayFiltersAndRender() {
+        runtime.todayFilters.search = String(document.getElementById('filter-search').value || '').trim();
+        runtime.todayFilters.status = document.getElementById('filter-status').value;
+        runtime.todayFilters.date = document.getElementById('filter-date').value;
+        runtime.todayFilters.workType = document.getElementById('filter-work-type').value;
+        runtime.todayFilters.needIsolation = document.getElementById('filter-need-iso').value;
+        renderTodayList();
+      }
+
+`;
+ const currentFilter=html.slice(html.indexOf('      function collectTodayFiltersAndRender() {'),html.indexOf('      function getFilteredOrdersFromTodayPage'));
+ const before=html.replace(currentFilter,priorFilter);
+ assert.equal(crypto.createHash('sha256').update(before).digest('hex'),'1dd6527608f8f462ce2b39f118559bfd148f809f67ec1f4ef38fa113857f0afd');
  assert.match(html,/var STORAGE_KEY = 'gas_chemical_workflow_offline_v1'/u);assert.match(html,/var IDB_DB_NAME = 'gas_chemical_workflow_offline_db'/u);
  assert.match(html,/function createEmptyState\(\)[\s\S]*?employees: \[\],[\s\S]*?work_orders: \[\]/u);const init=html.slice(html.indexOf('      async function init() {'),html.indexOf('      function createEmptyState() {'));assert.doesNotMatch(init,/insertDemoData/u);assert.match(init,/needsInitialSave = runtime.persistence.createdEmptyState/u);
  const demo=html.slice(html.indexOf('      function insertDemoData('),html.indexOf('      function bindGlobalEvents()'));assert.match(demo,/emp_id: 'TEST-EMPLOYEE'/u);assert.doesNotMatch(demo,/work_orders\.push|work_order_items\.push|work_order_detector_points\.push/u);
@@ -24,4 +36,20 @@ test('old coherent workflow precedes administrative details, not a toolbar catal
  const ids=[...guide.matchAll(/<section id="([^"]+)">/gu)].map(m=>m[1]);
  assert.deepEqual(ids,['overview','dashboard','step-05','step-06','correction','supplement','exports','step-01','step-02','step-03','step-04','roles','step-07','step-08','step-09','faq']);
  for(const detail of ['同一筆資料的覆蓋修改，不是新增','沒有多出重複單','完整查詢結果 XLSX','完整 JSON','同步資料夾用於交換既有紀錄事件','不等於現場作業授權'])assert.ok(guide.includes(detail),detail);
+});
+
+test('same search input/change must not replace the live row before an action click',()=>{
+ const vm=require('node:vm');const start=html.indexOf('      function collectTodayFiltersAndRender() {'),end=html.indexOf('      function getFilteredOrdersFromTodayPage',start);
+ const old=`      function collectTodayFiltersAndRender() {
+        runtime.todayFilters.search = String(document.getElementById('filter-search').value || '').trim();
+        runtime.todayFilters.status = document.getElementById('filter-status').value;
+        runtime.todayFilters.date = document.getElementById('filter-date').value;
+        runtime.todayFilters.workType = document.getElementById('filter-work-type').value;
+        runtime.todayFilters.needIsolation = document.getElementById('filter-need-iso').value;
+        renderTodayList();
+      }
+
+`;
+ function run(source){const fields={'filter-search':{value:'TEST'},'filter-status':{value:'all'},'filter-date':{value:''},'filter-work-type':{value:'all'},'filter-need-iso':{value:'all'}};let n=0;const runtime={todayFilters:{search:'',status:'all',date:'',workType:'all',needIsolation:'all'}},ctx=vm.createContext({runtime,document:{getElementById:k=>fields[k]},renderTodayList:()=>n++});vm.runInContext(source+'collectTodayFiltersAndRender();collectTodayFiltersAndRender();',ctx);const duplicate=n;fields['filter-status'].value='pending';vm.runInContext('collectTodayFiltersAndRender();',ctx);return {duplicate,total:n,status:runtime.todayFilters.status};}
+ assert.deepEqual(run(old),{duplicate:2,total:3,status:'pending'});assert.deepEqual(run(html.slice(start,end)),{duplicate:1,total:2,status:'pending'});
 });
