@@ -7,7 +7,7 @@ async function captureRedBox({page,locator,dir,step,device}){
   const vw=innerWidth,vh=innerHeight;
   // For wide controls highlight their exact printable label, not a long empty toolbar.
   if(r.width>400){
-   if(e.tagName==='BUTTON'||e.tagName==='A'){
+   if(e.tagName==='BUTTON'||e.tagName==='A'||e.tagName==='LABEL'){
     const range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();
     if(text.width>0&&text.width<400&&text.height>0)r=text;
    }else if(e.labels?.length===1){
