@@ -10,6 +10,8 @@ jobs:
     name: Clean workflow and isolated storage regression
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -21,8 +23,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Clean-source and storage contract
         run: npm test
-      - name: Install pinned WebKit
-        run: npx playwright install --with-deps webkit
+      - name: Exact locked browser engines available
+        run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
       - name: Actual isolated mobile workflow regression
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
