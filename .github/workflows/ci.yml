@@ -25,6 +25,10 @@ jobs:
         run: npm test
       - name: Exact locked browser engines available
         run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
+      - name: Actual original software workflow and dual-device controls
+        env:
+          WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
+        run: node checks/guide-flow.cjs
       - name: Actual isolated mobile workflow regression
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
@@ -35,10 +39,6 @@ jobs:
             printf '### Failed: actual isolated mobile workflow regression\nExpected: no seeded orders or data loss; existing synthetic employee and new synthetic form record reopen unchanged.\nActual: first closed stage above; no live records used.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-      - name: Actual original software workflow and dual-device controls
-        env:
-          WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
-        run: node checks/guide-flow.cjs
       - name: Publish invented UI illustrations only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
