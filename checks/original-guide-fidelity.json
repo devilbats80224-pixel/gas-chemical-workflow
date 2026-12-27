@@ -200,5 +200,47 @@
       "decision": "replace-current-synthetic",
       "reason": "Historical terminal/client identifier; use isolated fresh account current settings instead."
     }
+  ],
+  "publicDefaultAnnotationLabelTransitions": [
+    {
+      "originalSha256": "cc497a21d367e555274dbffca46d12bbe44466012fc5cb929af4d1de362d11b1",
+      "currentSha256": "ced586a49ac342edf84deb5e7ab89794a85884536bd1a66ecb0437a33a0c56c2",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "cd8d46e1f9e34bc938305ccbdd88c114ac8e8697f98f0cc3a944a35f03d07982",
+      "currentSha256": "776e43fc1fbcf6047361c000aa9684b6a66b3a193036f0e65ed74f1acae99630",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "5455e3f82aa143971b3c0722b1c6d2017f7b8dbf49752d66240518ac5fe2728a",
+      "currentSha256": "d9b7ac3f1769165dfbe2ccacf6b95c8ec32735f3be9055cb48221087a3147929",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "b989cee58f721fc7884f85d90fdd68dfde471ad1fd971f6a39f5bb3876bb10bb",
+      "currentSha256": "ec1ff09915100ba69f81ce3ac39b187b1f591a38c198629888d94fea096048f1",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "bcf30b94bccfd13fd346461fb6cd1dff9ab12d7ef7327eae17d77032520d4b3d",
+      "currentSha256": "9212142c3a5dfc70382b83c59b76154c5c15bab1a8586bb517ea26f1fc75656d",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "8de2bff3b717ba6a6c5c85a2988bd4ed1b394de92d9e921c056701b3aa58464a",
+      "currentSha256": "f92aae1b1a3d1b4b2687d4a2ce7f06f14fcd98d7debc12b33dbe0fbb3e51b4e6",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "78344f73c1e87ff29e6aff74dc1ee8ed0ebcee9babab9ba976f68ce3636f133a",
+      "currentSha256": "00d6307af6d19012939c94e527a09ac6df6ee75d988a91ff02aa59ead5ddefa8",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    },
+    {
+      "originalSha256": "c7a2fe3690d0e607d04a630aa247fbb79eb6df9b4434a1c71dc3233fac12b035",
+      "currentSha256": "900f12a7672f4c0479243febe2a85adf8d354c191f46c56b19346bd1f5a10721",
+      "reason": "Only change old figure-number reference to step number; public default view shows the actual operation column, not a fabricated existing work order."
+    }
   ]
 }
