@@ -70,6 +70,8 @@ async function responsiveMatrix(existing,base,mark){
     await p.locator('[data-page="new-order"]').click();await p.locator('#page-new-order').waitFor({state:'visible'});assert.equal((await idb(p)).work_orders.length,0);
     await p.locator('[data-page="today-list"]').click();await p.locator('#page-today-list').waitFor({state:'visible'});assert.equal(outward,0);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'app horizontal overflow');
+    const layout=await p.locator('#page-today-list .filters').evaluate(e=>({tracks:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1,field:getComputedStyle(e.querySelector('.span-2')).gridColumn}));
+    assert.deepEqual(layout,{tracks:1,overflow:false,field:'1 / -1'},'history filters single responsive grid track');
     const host='https://guide.test/';
     await p.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
     await p.goto(host);await p.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));await p.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));

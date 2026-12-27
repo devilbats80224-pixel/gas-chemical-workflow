@@ -459,12 +459,17 @@
       grid-template-columns: repeat(3, minmax(120px, 1fr));
     }
 
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+
     .field {
       display: flex;
       flex-direction: column;
       gap: 5px;
       min-width: 0;
     }
+
+    .field > input, .field > select, .field > textarea { min-width: 0; max-width: 100%; }
 
     .field label {
       font-weight: 700;
@@ -932,6 +937,7 @@
     }
 
     @media (max-width: 1100px) {
+      .span-4 { grid-column: 1 / -1; }
       .operator-tools {
         flex-wrap: wrap;
       }
@@ -949,6 +955,7 @@
     }
 
     @media (max-width: 760px) {
+      .span-2, .span-4 { grid-column: 1 / -1; }
       .app {
         padding: 10px;
       }
@@ -968,7 +975,7 @@
       .modal-grid,
       .summary-grid,
       .sync-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .point-row {
@@ -1027,7 +1034,7 @@
       </div>
       <div class="card">
         <div class="form-row cols-3">
-          <div class="field" style="grid-column:span 2;">
+          <div class="field span-2">
             <label for="dashboard-search">快速搜尋（機台/盤面/姓名/工號/電話/品項/點位/備註）</label>
             <input type="search" id="dashboard-search" placeholder="輸入關鍵字即時搜尋">
           </div>
@@ -1116,7 +1123,7 @@
                 <option value="both">兩者</option>
               </select>
             </div>
-            <div class="field" style="grid-column: span 2;">
+            <div class="field span-2">
               <label for="order-note">備註</label>
               <input type="text" id="order-note" placeholder="可填寫補充說明、風險提醒等">
             </div>
@@ -1241,7 +1248,7 @@
         <h2>歷史作業列表</h2>
         <div id="today-role-hint" class="role-hint-bar"></div>
         <div class="filters">
-          <div class="field" style="grid-column: span 2;">
+          <div class="field span-2">
             <label for="filter-search">搜尋</label>
             <input type="search" id="filter-search" placeholder="機台/盤面/姓名/工號/電話/品項/點位/備註">
           </div>
@@ -1391,7 +1398,7 @@
         </div>
 
         <div class="form-row cols-4" style="margin-top:8px;">
-          <div class="field" style="grid-column: span 2;">
+          <div class="field span-2">
             <label>同步資料夾綁定</label>
             <div id="sync-folder-status" class="info-inline">尚未綁定</div>
           </div>
@@ -1489,7 +1496,7 @@
             <label for="employee-form-updated-at">更新時間 updated_at（系統自動）</label>
             <input type="text" id="employee-form-updated-at" readonly value="-">
           </div>
-          <div class="field" style="grid-column: span 2;">
+          <div class="field span-2">
             <label>提示</label>
             <div id="employee-form-message" class="info-inline">請填寫員工資料後按「新增員工」。</div>
           </div>
@@ -1518,7 +1525,7 @@
 
       <div class="card">
         <div class="form-row cols-3">
-          <div class="field" style="grid-column: span 2;">
+          <div class="field span-2">
             <label for="employee-search">員工查詢</label>
             <input type="search" id="employee-search" placeholder="工號/姓名/部門/電話">
           </div>
@@ -1647,7 +1654,7 @@
       </div>
       <div id="confirm-order-info" class="kv" style="margin-bottom:8px;"></div>
       <div class="form-row cols-3">
-        <div class="field" style="grid-column: span 2;">
+        <div class="field span-2">
           <label for="confirm-scan-input">刷卡 / 工號輸入（按 Enter）</label>
           <input type="text" id="confirm-scan-input" placeholder="請刷卡或輸入工號">
         </div>
@@ -1820,7 +1827,7 @@
       </div>
 
       <div class="form-row cols-4" style="margin-top:8px;">
-        <div class="field" style="grid-column: span 4;">
+        <div class="field span-4">
           <label for="full-edit-note">備註</label>
           <input type="text" id="full-edit-note" placeholder="可填寫補充說明">
         </div>
@@ -7130,7 +7137,7 @@
             '<div class="kv"><b>開始時間：</b>' + formatDateTime(order.started_at) + '</div>' +
             '<div class="kv"><b>電話通知結束時間：</b>' + formatDateTime(order.ended_reported_at) + '</div>' +
             '<div class="kv"><b>本人確認結束時間：</b>' + formatDateTime(order.confirmed_done_at) + '</div>' +
-            '<div class="kv" style="grid-column: span 2;"><b>備註：</b>' + escapeHtml(order.note || '-') + '</div>' +
+            '<div class="kv span-2"><b>備註：</b>' + escapeHtml(order.note || '-') + '</div>' +
           '</div>';
 
         var itemTable = '' +
