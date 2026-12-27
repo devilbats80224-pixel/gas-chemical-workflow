@@ -82,9 +82,9 @@ async function responsiveMatrix(existing,base,mark){
     const layout=await p.locator('#page-today-list .filters').evaluate(e=>({tracks:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1,field:getComputedStyle(e.querySelector('.span-2')).gridColumn}));
     assert.deepEqual(layout,{tracks:1,overflow:false,field:'1 / -1'},'history filters single responsive grid track');
     const host='https://guide.test/';
-    await p.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+    await p.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^(?:context-\d\d-(?:desktop|mobile)|original-(?:new-order|admin-overview-mid)-desktop)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
     await p.goto(host);await p.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));await p.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await p.getByText('電腦操作',{exact:true}).count(),22);assert.equal(await p.getByText('手機操作',{exact:true}).count(),22);
+    assert.equal(await p.locator('figure.shot.desktop').count(),20);assert.equal(await p.locator('figure.shot.mobile').count(),24);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.images].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,employee:true,history:true,guide:true,workOrdersCreated:0,externalRequests:0}));
    }finally{await c.close();}
