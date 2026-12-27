@@ -78,6 +78,7 @@ async function responsiveMatrix(existing,base,mark){
     });
     if(overflow.scroll>width+2)console.log(JSON.stringify({stage:'responsive-overflow',engine,width,overflow}));
     assert(overflow.scroll<=width+2,'app horizontal overflow');
+    assert(await p.locator('.operator-tools').evaluate(e=>{const parent=e.parentElement.getBoundingClientRect(),r=e.getBoundingClientRect();return r.right<=parent.right&&r.left>=parent.left&&[...e.children].every(x=>x.getBoundingClientRect().right<=parent.right+1)}),'operator controls fit header without clipping');
     const layout=await p.locator('#page-today-list .filters').evaluate(e=>({tracks:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1,field:getComputedStyle(e.querySelector('.span-2')).gridColumn}));
     assert.deepEqual(layout,{tracks:1,overflow:false,field:'1 / -1'},'history filters single responsive grid track');
     const host='https://guide.test/';

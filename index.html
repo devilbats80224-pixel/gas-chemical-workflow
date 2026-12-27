@@ -956,6 +956,14 @@
 
     @media (max-width: 760px) {
       .span-2, .span-4 { grid-column: 1 / -1; }
+      .operator-tools { width: 100%; min-width: 0; justify-content: flex-start; }
+      #clock-chip, #terminal-mode-chip, #terminal-sync-chip, #operator-chip {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+      }
       .app {
         padding: 10px;
       }
