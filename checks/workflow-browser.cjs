@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,chromium,devices}=require('playwright');const {captureRedBox}=require('./sop-redbox.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,chromium,devices}=require('playwright');const {captureFullContext}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const oldBlock=`        if (!state.meta || !state.meta.initialized_at) {
           state = createEmptyState();
@@ -35,18 +35,18 @@ async function capturePairedSop(browser,base,mark){
   async function make(){const context=await browser.newContext(opts);await context.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(outgoing++,r.abort()));return context;}
   let source,dest;try{
    source=await make();await source.addInitScript(({key,s})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s:invented()});
-   const page=await source.newPage();await page.goto(base+newer);const shot=(step,locator)=>captureRedBox({page,locator,dir,step,device});
+   const page=await source.newPage();await page.goto(base+newer);const shot=(step,locator,extras=[])=>captureFullContext({page,locator,extras,dir,step,device});
    const admin=page.locator('[data-page="admin"]');await shot('01',admin);await admin.click();
    for(const [field,value] of Object.entries({'emp-id':'NEW-TEST','name':'新增虛構人員','dept':'測試部門','phone':'0000000000'}))await page.locator('#employee-form-'+field).fill(value);
-   await shot('02',page.locator('#employee-form-emp-id'));const add=page.locator('#btn-employee-add');await shot('03',add);await add.click();assert.deepEqual(ids(await waitState(page,2)),['LEGACY-TEST','NEW-TEST']);
+   const add=page.locator('#btn-employee-add');await shot('02',page.locator('#employee-form-emp-id'),[add]);await shot('03',add);await add.click();assert.deepEqual(ids(await waitState(page,2)),['LEGACY-TEST','NEW-TEST']);
    const search=page.locator('#employee-search');await search.fill('NEW-TEST');await shot('04',device==='desktop'?page.locator('label[for="employee-search"]'):search);await page.locator('#employee-table-body').getByText('NEW-TEST',{exact:true}).waitFor({state:'visible'});
    const newOrder=page.locator('[data-page="new-order"]');await shot('05',newOrder);await newOrder.click();await page.locator('#page-new-order').waitFor({state:'visible'});assert.equal((await idb(page)).work_orders.length,0);
    const history=page.locator('[data-page="today-list"]');await shot('06',history);await history.click();await page.locator('#page-today-list').waitFor({state:'visible'});await admin.click();
    const exportButton=page.locator('#btn-export-backup');await shot('07',exportButton);const wait=page.waitForEvent('download',{timeout:15000});await exportButton.click();const dl=await wait,rs=await dl.createReadStream(),parts=[];for await(const chunk of rs)parts.push(chunk);const backup=Buffer.concat(parts);await dl.delete();assert.deepEqual(ids(JSON.parse(backup)),['LEGACY-TEST','NEW-TEST']);assert.equal(JSON.parse(backup).work_orders.length,0);
    await source.close();source=null;dest=await make();const restored=await dest.newPage();await restored.goto(base+newer);await restored.waitForFunction(k=>localStorage.getItem(k)!==null,key);assert.deepEqual(ids(await waitState(restored,0)),[]);await restored.locator('[data-page="admin"]').click();
-   await restored.locator('#backup-file').setInputFiles({name:'TEST-ONLY-workflow.json',mimeType:'application/json',buffer:backup});const importButton=restored.locator('#btn-import-backup');await captureRedBox({page:restored,locator:importButton,dir,step:'08',device});
+   await restored.locator('#backup-file').setInputFiles({name:'TEST-ONLY-workflow.json',mimeType:'application/json',buffer:backup});const importButton=restored.locator('#btn-import-backup');await captureFullContext({page:restored,locator:importButton,dir,step:'08',device});
    let confirmed=false;restored.once('dialog',async d=>{assert.equal(d.type(),'confirm');confirmed=true;await d.accept();});await importButton.click();const after=await waitState(restored,2);assert.equal(confirmed,true);assert.deepEqual(ids(after),['LEGACY-TEST','NEW-TEST']);assert.equal(after.work_orders.length,0);
-   await restored.reload();await restored.locator('[data-page="admin"]').click();const row=restored.locator('#employee-table-body tr').filter({hasText:'NEW-TEST'}).first();await captureRedBox({page:restored,locator:row.locator('td').first(),dir,step:'09',device});assert.deepEqual(ids(await waitState(restored,2)),['LEGACY-TEST','NEW-TEST']);assert.equal(outgoing,0);
+   await restored.reload();await restored.locator('[data-page="admin"]').click();const row=restored.locator('#employee-table-body tr').filter({hasText:'NEW-TEST'}).first();await captureFullContext({page:restored,locator:row.locator('td').first(),dir,step:'09',device});assert.deepEqual(ids(await waitState(restored,2)),['LEGACY-TEST','NEW-TEST']);assert.equal(outgoing,0);
   }finally{await source?.close();await dest?.close();}
  }
  console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:9,devices:2,synthetic:true,workOrdersCreated:0}));
