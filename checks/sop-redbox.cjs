@@ -36,17 +36,27 @@ module.exports={captureRedBox};
 // Entire actual viewport; show meaningful context with numbered markers on
 // currently visible controls. Auxiliary controls outside this viewport never
 // acquire a marker; each primary control must be fully visible.
-async function captureFullContext({page,dir,step,device,locator,extras=[],numbers=null}){
+async function captureFullContext({page,dir,step,device,locator,extras=[],numbers=null,requireAll=false,center=false}){
  assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
  await locator.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelectorAll('#toast-wrap .toast').length===0,{},{timeout:15000});await locator.scrollIntoViewIfNeeded();
  const targetList=[locator,...extras],elements=await Promise.all(targetList.map(async(l,i)=>i===0||await l.count()===1?await l.elementHandle():null));
- assert.ok(elements[0],'missing primary control');const labels=numbers||elements.map((_,i)=>i+1);assert.equal(labels.length,elements.length);assert.ok(labels.every(n=>Number.isInteger(n)&&n>=1&&n<=9));const markers=await page.evaluate(({els,labels,numbered})=>{
+ assert.ok(elements[0],'missing primary control');
+ if(center||requireAll){
+  await page.evaluate(({els,all})=>{
+   const selected=all?els:[els[0]];if(selected.some(e=>!e||!e.isConnected))throw Error('required contextual control missing');
+   const rects=selected.map(e=>e.getBoundingClientRect());const top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
+   if(bottom-top>innerHeight-24)throw Error('required controls cannot fit one actual contextual viewport');
+   window.scrollBy(0,(top+bottom-innerHeight)/2);
+  },{els:elements,all:requireAll});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ }
+ const labels=numbers||elements.map((_,i)=>i+1);assert.equal(labels.length,elements.length);assert.ok(labels.every(n=>Number.isInteger(n)&&n>=1&&n<=9));const markers=await page.evaluate(({els,labels,numbered,centered})=>{
   const result=[],occupied=[];
   const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   const tree=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(tree.nextNode()){const n=tree.currentNode;if(!n.textContent.trim()||!n.parentElement||!n.parentElement.getClientRects().length)continue;const range=document.createRange();range.selectNodeContents(n);for(const r of range.getClientRects())if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth)occupied.push(r);}
   for(const e of document.querySelectorAll('input,button,select,textarea,a,[role=button]')){const r=e.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth)occupied.push(r);}
   const badgeRects=[];for(let i=0;i<els.length;i++){const e=els[i];if(!e||!e.isConnected)continue;const r=e.getBoundingClientRect(),style=getComputedStyle(e);
-   const visible=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
+   const visible=r.width>0&&r.height>0&&(!centered||(r.top>=12&&r.bottom<=innerHeight-12))&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
    if(!visible)continue;
    const marker=document.createElement('div');marker.className='synthetic-guide-context-marker';Object.assign(marker.style,{position:'fixed',left:Math.max(0,r.left-2)+'px',top:Math.max(0,r.top-2)+'px',width:Math.min(innerWidth-r.left+2,r.width+4)+'px',height:Math.min(innerHeight-r.top+2,r.height+4)+'px',boxSizing:'border-box',border:'3px solid #dc0000',borderRadius:'5px',zIndex:'2147483647',pointerEvents:'none'});
    document.body.appendChild(marker);
@@ -63,7 +73,7 @@ async function captureFullContext({page,dir,step,device,locator,extras=[],number
    }
    result.push({number:labels[i],width:r.width,height:r.height});
   }return result;
- },{els:elements,labels,numbered:elements.length>1||numbers!==null});assert.ok(markers.some(m=>m.number===labels[0]),'primary not completely visible');
+ },{els:elements,labels,numbered:elements.length>1||numbers!==null,centered:center||requireAll});assert.ok(markers.some(m=>m.number===labels[0]),'primary not completely visible');if(requireAll)assert.deepEqual(markers.map(m=>m.number),labels,'all required group controls must be fully visible');
  fs.mkdirSync(dir,{recursive:true});try{await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}
  assert.equal(await page.locator('.synthetic-guide-context-marker').count(),0);return markers;
 }
