@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,devices}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,devices}=require('playwright');const {captureRedBox}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const oldBlock=`        if (!state.meta || !state.meta.initialized_at) {
           state = createEmptyState();
@@ -27,6 +27,30 @@ function invented(){const t=new Date().toISOString();return {meta:{initialized_a
 async function idb(page){return page.evaluate(async()=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('gas_chemical_workflow_offline_db',2);r.onupgradeneeded=()=>{r.transaction.abort();no(Error('missing pre-existing state database'));};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});try{return await new Promise((ok,no)=>{const t=db.transaction('app_kv','readonly'),r=t.objectStore('app_kv').get('state_snapshot');t.oncomplete=()=>ok(r.result?JSON.parse(r.result):null);t.onabort=t.onerror=()=>no(Error('read'));});}finally{db.close();}});}
 async function waitState(page,n){const end=Date.now()+12000;while(Date.now()<end){const s=await idb(page);if(s?.employees?.length===n)return s;await new Promise(r=>setTimeout(r,100));}throw Error('durable employee count mismatch');}
 const ids=s=>s.employees.map(x=>x.emp_id).sort();
+async function capturePairedSop(browser,base,mark){
+ const dir=process.env.WORKFLOW_SYNTHETIC_SOP_DIR;if(!dir)return;
+ for(const device of ['desktop','mobile']){
+  mark('paired-sop-'+device);const opts={...(device==='mobile'?devices['iPhone 13']:{viewport:{width:1280,height:900},deviceScaleFactor:1}),serviceWorkers:'block',acceptDownloads:true};
+  let outgoing=0;
+  async function make(){const context=await browser.newContext(opts);await context.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(outgoing++,r.abort()));return context;}
+  let source,dest;try{
+   source=await make();await source.addInitScript(({key,s})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s:invented()});
+   const page=await source.newPage();await page.goto(base+newer);const shot=(step,locator)=>captureRedBox({page,locator,dir,step,device});
+   const admin=page.locator('[data-page="admin"]');await shot('01',admin);await admin.click();
+   for(const [field,value] of Object.entries({'emp-id':'NEW-TEST','name':'新增虛構人員','dept':'測試部門','phone':'0000000000'}))await page.locator('#employee-form-'+field).fill(value);
+   await shot('02',page.locator('#employee-form-emp-id'));const add=page.locator('#btn-employee-add');await shot('03',add);await add.click();assert.deepEqual(ids(await waitState(page,2)),['LEGACY-TEST','NEW-TEST']);
+   const search=page.locator('#employee-search');await search.fill('NEW-TEST');await shot('04',search);await page.locator('#employee-table-body').getByText('NEW-TEST',{exact:true}).waitFor({state:'visible'});
+   const newOrder=page.locator('[data-page="new-order"]');await shot('05',newOrder);await newOrder.click();await page.locator('#page-new-order').waitFor({state:'visible'});assert.equal((await idb(page)).work_orders.length,0);
+   const history=page.locator('[data-page="today-list"]');await shot('06',history);await history.click();await page.locator('#page-today-list').waitFor({state:'visible'});await admin.click();
+   const exportButton=page.locator('#btn-export-backup');await shot('07',exportButton);const wait=page.waitForEvent('download',{timeout:15000});await exportButton.click();const dl=await wait,rs=await dl.createReadStream(),parts=[];for await(const chunk of rs)parts.push(chunk);const backup=Buffer.concat(parts);await dl.delete();assert.deepEqual(ids(JSON.parse(backup)),['LEGACY-TEST','NEW-TEST']);assert.equal(JSON.parse(backup).work_orders.length,0);
+   await source.close();source=null;dest=await make();const restored=await dest.newPage();await restored.goto(base+newer);await restored.waitForFunction(k=>localStorage.getItem(k)!==null,key);assert.deepEqual(ids(await waitState(restored,0)),[]);await restored.locator('[data-page="admin"]').click();
+   await restored.locator('#backup-file').setInputFiles({name:'TEST-ONLY-workflow.json',mimeType:'application/json',buffer:backup});const importButton=restored.locator('#btn-import-backup');await captureRedBox({page:restored,locator:importButton,dir,step:'08',device});
+   let confirmed=false;restored.once('dialog',async d=>{assert.equal(d.type(),'confirm');confirmed=true;await d.accept();});await importButton.click();const after=await waitState(restored,2);assert.equal(confirmed,true);assert.deepEqual(ids(after),['LEGACY-TEST','NEW-TEST']);assert.equal(after.work_orders.length,0);
+   await restored.reload();await restored.locator('[data-page="admin"]').click();const row=restored.locator('#employee-table-body tr').filter({hasText:'NEW-TEST'}).first();await captureRedBox({page:restored,locator:row.locator('td').first(),dir,step:'09',device});assert.deepEqual(ids(await waitState(restored,2)),['LEGACY-TEST','NEW-TEST']);assert.equal(outgoing,0);
+  }finally{await source?.close();await dest?.close();}
+ }
+ console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:9,devices:2,synthetic:true,workOrdersCreated:0}));
+}
 (async()=>{let browser,stage='launch',dev='';const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:dev}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
  for(const d of ['iPhone SE','iPhone 13']){dev=d;const make=async()=>{const c=await browser.newContext({...devices[d],serviceWorkers:'block'});let outward=0;await c.route(/^https?:/u,r=>[base+old,base+newer,base+seed].includes(r.request().url())&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));return {c,check:()=>assert.equal(outward,0)};};
  let a,b,c;try{
@@ -34,10 +58,11 @@ const ids=s=>s.employees.map(x=>x.emp_id).sort();
  mark('candidate-fresh-empty');b=await make();const fresh=await b.c.newPage();await fresh.goto(base+newer);await fresh.waitForFunction(k=>localStorage.getItem(k)!==null,key);const empty=await waitState(fresh,0);assert.equal(empty.work_orders.length,0);assert.equal(empty.settings.sync_enabled,false);b.check();await b.c.close();b=null;
  mark('candidate-old-origin-existing-state');c=await make();const p=await c.c.newPage();await p.goto(base+seed);await p.evaluate(({key,s})=>localStorage.setItem(key,JSON.stringify(s)),{key,s:invented()});await p.goto(base+newer);await p.locator('[data-page="admin"]').click();await p.locator('#employee-form-emp-id').waitFor({state:'visible',timeout:10000});assert.deepEqual(ids(await waitState(p,1)),['LEGACY-TEST']);assert.equal((await idb(p)).settings.confirm_before_leave,false);
  mark('candidate-actual-employee-form');for(const [field,value] of Object.entries({'emp-id':'NEW-TEST','name':'新增虛構人員','dept':'測試部門','phone':'0000000000'}))await p.locator('#employee-form-'+field).fill(value);
- if(process.env.WORKFLOW_SYNTHETIC_SOP_DIR&&d==='iPhone 13'){const out=process.env.WORKFLOW_SYNTHETIC_SOP_DIR;fs.mkdirSync(out,{recursive:true});await p.locator('#employee-form-emp-id').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,'employee-form.png'),animations:'disabled'});}
+
  await p.locator('#btn-employee-add').click();assert.deepEqual(ids(await waitState(p,2)),['LEGACY-TEST','NEW-TEST']);
  mark('candidate-reopen');await p.reload();await p.locator('[data-page="admin"]').click();await p.locator('#employee-table-body').getByText('NEW-TEST',{exact:true}).waitFor({state:'visible',timeout:10000});const final=await waitState(p,2);assert.deepEqual(ids(final),['LEGACY-TEST','NEW-TEST']);assert.equal(final.work_orders.length,0);assert.equal(final.settings.sync_enabled,false);
- if(process.env.WORKFLOW_SYNTHETIC_SOP_DIR&&d==='iPhone 13'){await p.locator('#employee-table-body').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.WORKFLOW_SYNTHETIC_SOP_DIR,'employee-readback.png'),animations:'disabled'});}
+
  c.check();console.log(JSON.stringify({device:d,oldBootOverwritesSyntheticEmployee:true,freshEmpty:true,oldOriginPreserved:true,actualEmployeeAdded:true,reopenVerified:true,workOrdersCreated:0,externalRequests:0}));
  }finally{await a?.c.close();await b?.c.close();await c?.c.close();}}
+ await capturePairedSop(browser,base,mark);
 }catch(e){console.error(JSON.stringify({stage:'workflow-browser-held',firstFailure:stage,device:dev,error:e.name,detail:String(e.message).split('\n')[0].slice(0,160)}));process.exitCode=1;}finally{await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();
