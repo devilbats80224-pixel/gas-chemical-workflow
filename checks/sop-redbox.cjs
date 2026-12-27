@@ -6,13 +6,18 @@ async function captureRedBox({page,locator,dir,step,device}){
   let r=e.getBoundingClientRect();
   const vw=innerWidth,vh=innerHeight;
   // For wide controls highlight their exact printable label, not a long empty toolbar.
-  if(r.width>400){
+  if(r.width>400||r.height>120){
    if(e.tagName==='BUTTON'||e.tagName==='A'||e.tagName==='LABEL'){
     const range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();
     if(text.width>0&&text.width<400&&text.height>0)r=text;
    }else if(e.labels?.length===1){
-    const label=e.labels[0].getBoundingClientRect();
-    if(label.width>0&&label.width<400&&label.height>0)r=label;
+    const label=e.labels[0],node=[...label.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim().length>0);
+    if(node){
+     const raw=node.textContent,start=raw.search(/\S/u),end=raw.indexOf('（',start),last=end>start?end:raw.trimEnd().length;
+     const range=document.createRange();range.setStart(node,start);range.setEnd(node,last);
+     const text=range.getBoundingClientRect();
+     if(text.width>0&&text.width<400&&text.height>0)r=text;
+    }
    }
   }
   const left=Math.max(3,r.left-3),top=Math.max(3,r.top-3),right=Math.min(vw-3,r.right+3),bottom=Math.min(vh-3,r.bottom+3);

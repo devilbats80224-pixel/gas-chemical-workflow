@@ -5437,11 +5437,17 @@
       }
 
       function collectTodayFiltersAndRender() {
-        runtime.todayFilters.search = String(document.getElementById('filter-search').value || '').trim();
-        runtime.todayFilters.status = document.getElementById('filter-status').value;
-        runtime.todayFilters.date = document.getElementById('filter-date').value;
-        runtime.todayFilters.workType = document.getElementById('filter-work-type').value;
-        runtime.todayFilters.needIsolation = document.getElementById('filter-need-iso').value;
+        var next = {
+          search: String(document.getElementById('filter-search').value || '').trim(),
+          status: document.getElementById('filter-status').value,
+          date: document.getElementById('filter-date').value,
+          workType: document.getElementById('filter-work-type').value,
+          needIsolation: document.getElementById('filter-need-iso').value
+        };
+        // The search input's blur fires change after input. Replacing an unchanged
+        // row on that event drops the user's pending click on its action button.
+        if (Object.keys(next).every(function(key) { return runtime.todayFilters[key] === next[key]; })) return;
+        runtime.todayFilters = next;
         renderTodayList();
       }
 

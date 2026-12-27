@@ -25,6 +25,10 @@ jobs:
         run: npm test
       - name: Exact locked browser engines available
         run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
+      - name: Actual original software workflow and dual-device controls
+        env:
+          WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
+        run: node checks/guide-flow.cjs
       - name: Actual isolated mobile workflow regression
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
