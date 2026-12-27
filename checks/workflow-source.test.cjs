@@ -24,11 +24,13 @@ test('original manual title, figure order, exact actual assets, and responsive p
  const repair=require('./public-template-guide-receipt.json');assert.equal(repair.sourceCommit,'82ce3e21e79cd76afd71eedd4e5ce4faeb215ef9');assert.equal(repair.captureRun,52132959667);assert.equal(repair.publicDefaultOnly,true);assert.match(repair.artifactDigest,/^sha256:[a-f0-9]{64}$/);
  for(const d of ['desktop','mobile']){const r=repair.devices[d];assert.equal(r.employeeCount,0);assert.equal(r.workOrderCount,0);assert.equal(r.externalRequests,0);assert.equal(r.publicDefaultOnly,true);assert.equal(r.appSha256,crypto.createHash('sha256').update(html).digest('hex'));}
  assert.deepEqual(repair.exactImages,exact);assert.doesNotMatch(sop,/紅框編號對照/u);
+ const intent=require('./sop-intent-receipt.json');assert.equal(intent.sourceCommit,'b5e2fd295b0a1e9e9af5c8fbb5edb2f4737945f5');assert.equal(intent.captureRun,52143481425);for(const d of ['desktop','mobile']){const r=intent.devices[d];assert.equal(r.appSha256,crypto.createHash('sha256').update(html).digest('hex'));assert.equal(r.employeeCount,0);assert.equal(r.workOrderCount,0);assert.equal(r.externalRequests,0);assert.equal(r.publicDefaultOnly,true);assert.equal(r.images.length,1);assert.equal(r.images[0].name,'context-35-'+d+'.png');exact[r.images[0].name]=r.images[0].sha256;}
+
  assert.match(sop,/此瀏覽器不支援同步資料夾，改用支援的電腦瀏覽器/u);
  assert.deepEqual([...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]),Object.keys(exact));
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  assert.equal((sop.match(/class="original-figure"/gu)||[]).length,10);
- assert.equal((sop.match(/class="shot desktop"/gu)||[]).length,18);assert.equal((sop.match(/class="shot mobile"/gu)||[]).length,19);
+ assert.equal((sop.match(/class="shot desktop"/gu)||[]).length,19);assert.equal((sop.match(/class="shot mobile"/gu)||[]).length,20);
  assert.match(sop,/送氣／送化作業申請與隔離管理系統 SOP/u);assert.match(sop,/SOP 操作手冊（圖文版）/u);assert.match(sop,/context-11-mobile\.png" alt="狀態卡篩選｜手機操作"/u);assert.match(sop,/不是現場作業或安全判斷指引/u);assert.doesNotMatch(sop,/查看完整原始截圖/u);assert.match(sop,/@media print/u);
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);if(name.startsWith('context-'))assert.ok((w===1280&&h===900)||(w===390&&h===664),'actual context viewport required');}
 });
@@ -42,7 +44,7 @@ test('preserve exact original semantic content with audited minimal exceptions',
  assert.equal(fidelity.oldSemanticNodeCount,122);assert.equal(fidelity.retainedSemanticSha256.length,118);assert.equal(fidelity.changedSemantic.length,4);
  const transitions=fidelity.publicDefaultAnnotationLabelTransitions;assert.equal(transitions.length,8);const changed=new Map(transitions.map(x=>[x.originalSha256,x.currentSha256]));assert.equal(changed.size,8);assert(transitions.every(x=>fidelity.retainedSemanticSha256.includes(x.originalSha256)));
  for(const original of fidelity.retainedSemanticSha256){const h=changed.get(original)||original;assert.ok(counts.get(h)>0,'missing exact original semantic node '+h);counts.set(h,counts.get(h)-1);}
- const headings=[...guide.matchAll(/<h2>(.*?)<\/h2>/gu)].map(x=>x[1]);assert.equal(headings.length,10);assert.match(headings[0],/^1\. 快速上手流程/u);assert.match(headings.at(-1),/^10\. 常見問題/u);
+ const headings=[...guide.matchAll(/<h2>(.*?)<\/h2>/gu)].map(x=>x[1]);assert.equal(headings.length,11);assert.match(headings.pop(),/^附錄：同步異常/);assert.match(headings[0],/^1\. 快速上手流程/u);assert.match(headings.at(-1),/^10\. 常見問題/u);
 });
 
 test('same search input/change must not replace the live row before an action click',()=>{
@@ -59,4 +61,10 @@ test('same search input/change must not replace the live row before an action cl
 `;
  function run(source){const fields={'filter-search':{value:'TEST'},'filter-status':{value:'all'},'filter-date':{value:''},'filter-work-type':{value:'all'},'filter-need-iso':{value:'all'}};let n=0;const runtime={todayFilters:{search:'',status:'all',date:'',workType:'all',needIsolation:'all'}},ctx=vm.createContext({runtime,document:{getElementById:k=>fields[k]},renderTodayList:()=>n++});vm.runInContext(source+'collectTodayFiltersAndRender();collectTodayFiltersAndRender();',ctx);const duplicate=n;fields['filter-status'].value='pending';vm.runInContext('collectTodayFiltersAndRender();',ctx);return {duplicate,total:n,status:runtime.todayFilters.status};}
  assert.deepEqual(run(old),{duplicate:2,total:3,status:'pending'});assert.deepEqual(run(html.slice(start,end)),{duplicate:1,total:2,status:'pending'});
+});
+
+test('the actual optional sync group describes every marked control and truthful unavailable state',()=>{
+ const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');const appendix=guide.split('id="sop-intent-appendix"')[1];
+ for(const x of ['儲存角色與同步設定','立即重掃一次','補送待送事件','測試資料夾權限','清理舊同步紀錄','不是一般同步步驟','尚未綁定','此手機瀏覽器不支援資料夾同步'])assert.ok(appendix.includes(x));
+ assert.ok(guide.indexOf('10. 常見問題')<guide.indexOf('id="sop-intent-appendix"'));assert.doesNotMatch(guide,/圖示係現行介面之虛構測試資料/u);
 });
