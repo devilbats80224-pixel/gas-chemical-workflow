@@ -69,7 +69,15 @@ async function responsiveMatrix(existing,base,mark){
     await p.locator('#employee-search').fill('MOBILE-TEST');await p.locator('#employee-table-body').getByText('MOBILE-TEST',{exact:true}).waitFor({state:'visible'});
     await p.locator('[data-page="new-order"]').click();await p.locator('#page-new-order').waitFor({state:'visible'});assert.equal((await idb(p)).work_orders.length,0);
     await p.locator('[data-page="today-list"]').click();await p.locator('#page-today-list').waitFor({state:'visible'});assert.equal(outward,0);
-    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'app horizontal overflow');
+    const overflow=await p.evaluate(()=>{
+     const out=[];for(const e of document.querySelectorAll('body *')){
+      const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0||e.closest('.table-wrap'))continue;
+      if(r.right>innerWidth+2||r.left< -2){const style=getComputedStyle(e);out.push({tag:e.tagName,id:e.id.slice(0,60),className:typeof e.className==='string'?e.className.slice(0,100):'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),minWidth:style.minWidth,grid:style.gridTemplateColumns,display:style.display});}
+     }
+     return {width:innerWidth,scroll:document.documentElement.scrollWidth,candidates:out.slice(0,16),tracks:getComputedStyle(document.querySelector('#page-today-list .filters')).gridTemplateColumns};
+    });
+    if(overflow.scroll>width+2)console.log(JSON.stringify({stage:'responsive-overflow',engine,width,overflow}));
+    assert(overflow.scroll<=width+2,'app horizontal overflow');
     const layout=await p.locator('#page-today-list .filters').evaluate(e=>({tracks:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1,field:getComputedStyle(e.querySelector('.span-2')).gridColumn}));
     assert.deepEqual(layout,{tracks:1,overflow:false,field:'1 / -1'},'history filters single responsive grid track');
     const host='https://guide.test/';
@@ -95,6 +103,6 @@ async function responsiveMatrix(existing,base,mark){
 
  c.check();console.log(JSON.stringify({device:d,oldBootOverwritesSyntheticEmployee:true,freshEmpty:true,oldOriginPreserved:true,actualEmployeeAdded:true,reopenVerified:true,workOrdersCreated:0,externalRequests:0}));
  }finally{await a?.c.close();await b?.c.close();await c?.c.close();}}
- await capturePairedSop(browser,base,mark);
  await responsiveMatrix(browser,base,mark);
+ await capturePairedSop(browser,base,mark);
 }catch(e){console.error(JSON.stringify({stage:'workflow-browser-held',firstFailure:stage,device:dev,error:e.name,detail:String(e.message).split('\n')[0].slice(0,160)}));process.exitCode=1;}finally{await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();
