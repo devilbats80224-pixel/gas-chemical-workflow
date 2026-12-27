@@ -29,6 +29,16 @@ jobs:
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
         run: node checks/guide-flow.cjs
+      - name: Actual public default UI guide (no employee or order records)
+        env:
+          WORKFLOW_PUBLIC_SOP_DIR: ${{ runner.temp }}/workflow-public-sop
+        run: node checks/public-guide.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workflow-public-sop
+          path: ${{ runner.temp }}/workflow-public-sop
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual isolated mobile workflow regression
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
