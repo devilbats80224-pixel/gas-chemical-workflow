@@ -21,7 +21,7 @@ async function captureRedBox({page,locator,dir,step,device}){
   const rr=marker.getBoundingClientRect();const width=Math.min(vw,Math.max(360,Math.ceil(rr.width+48))),height=Math.min(vh,Math.max(220,Math.ceil(rr.height+150)));
   const x=Math.max(0,Math.min(vw-width,Math.floor(rr.left+rr.width/2-width/2))),y=Math.max(0,Math.min(vh-height,Math.floor(rr.top+rr.height/2-height/2)));
   if(rr.left<x||rr.right>x+width||rr.top<y||rr.bottom>y+height)return null;
-  return {width:rr.width,height:rr.height,color:getComputedStyle(marker).borderTopColor,clip:{x:x+scrollX,y:y+scrollY,width,height}};
+  return {width:rr.width,height:rr.height,color:getComputedStyle(marker).borderTopColor,clip:{x,y,width,height}};
  });
  assert.ok(helper&&helper.width>0&&helper.height>0);assert.equal(helper.color,'rgb(220, 0, 0)');fs.mkdirSync(dir,{recursive:true});
  try{await page.screenshot({path:path.join(dir,'step-'+step+'-'+device+'.png'),animations:'disabled',scale:'css',clip:helper.clip});}finally{await page.locator('#synthetic-sop-redbox').evaluate(e=>e.remove());}
