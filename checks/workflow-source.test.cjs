@@ -25,7 +25,7 @@ test('original manual title, figure order, exact actual assets, and responsive p
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  assert.equal((sop.match(/class="original-figure"/gu)||[]).length,10);
  assert.equal((sop.match(/class="shot desktop"/gu)||[]).length,20);assert.equal((sop.match(/class="shot mobile"/gu)||[]).length,24);
- assert.match(sop,/送氣／送化作業申請與隔離管理系統 SOP/u);assert.match(sop,/SOP 操作手冊（圖文版）/u);assert.match(sop,/不是現場作業或安全判斷指引/u);assert.doesNotMatch(sop,/查看完整原始截圖/u);assert.match(sop,/@media print/u);
+ assert.match(sop,/送氣／送化作業申請與隔離管理系統 SOP/u);assert.match(sop,/SOP 操作手冊（圖文版）/u);assert.match(sop,/context-11-mobile\.png" alt="狀態卡篩選｜手機操作"/u);assert.match(sop,/不是現場作業或安全判斷指引/u);assert.doesNotMatch(sop,/查看完整原始截圖/u);assert.match(sop,/@media print/u);
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);if(name.startsWith('context-'))assert.ok((w===1280&&h===900)||(w===390&&h===664),'actual context viewport required');}
 });
 
