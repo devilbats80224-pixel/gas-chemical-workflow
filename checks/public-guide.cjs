@@ -1,3 +1,4 @@
+const {exactIconRoute}=require('./fabhub-icon-route.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium,webkit,devices}=require('playwright'),{captureFullContext}=require('./sop-redbox.cjs');
 const app=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),dir=process.env.WORKFLOW_PUBLIC_SOP_DIR;
@@ -12,7 +13,7 @@ async function empty(p){
 (async()=>{let browser,context;try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
  for(const [device,engine,opt] of [['desktop',chromium,{viewport:{width:1280,height:900},deviceScaleFactor:1}],['mobile',webkit,devices['iPhone 13']]]){
-  browser=await engine.launch();context=await browser.newContext({...opt,serviceWorkers:'block'});let external=0;await context.route(/^https?:/u,r=>r.request().url()===base&&r.request().isNavigationRequest()?r.continue():(external++,r.abort()));
+  browser=await engine.launch();context=await browser.newContext({...opt,serviceWorkers:'block'});let external=0;await context.route(/^https?:/u,r=>r.request().url()===base&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base)??(external++,r.abort())));
   const p=await context.newPage(),errors=[],images=[];p.on('pageerror',()=>errors.push('pageerror'));await p.goto(base);
   await p.waitForFunction(()=>localStorage.getItem('gas_chemical_workflow_offline_v1')!==null);await empty(p);
   const nav=page=>p.locator('[data-page="'+page+'"]');

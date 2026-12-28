@@ -1,3 +1,4 @@
+const {exactIconRoute}=require('./fabhub-icon-route.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');const {webkit,chromium,devices}=require('playwright');const {captureFullContext}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const oldBlock=`        if (!state.meta || !state.meta.initialized_at) {
@@ -19,7 +20,8 @@ const newBlock=`        // A legitimate empty work-order list is not a demo-data
         runtime.confirmOnLeave = state.settings.confirm_before_leave !== false;
         if (needsInitialSave) saveState();`;
 assert.equal(candidate.split(newBlock).length,2);
-const legacyControl=candidate.replace(newBlock,oldBlock); // Exact old destructive boot control, sanitized demo payload.
+function fabhubPriorHtml(value,entry){const edits={"index.html":[["\n<!-- FabHub home icon v1 -->\n<link rel=\"manifest\" href=\"./manifest.webmanifest\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"./fabhub-icon-180.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"./fabhub-icon-192.png\">\n<!-- /FabHub home icon v1 -->\n",""]]}[entry];let s=Buffer.isBuffer(value)?value.toString("utf8"):String(value);if(!edits)throw Error("unknown FabHub entry");for(const [after,before] of [...edits].reverse()){if(s.split(after).length!==2)throw Error("FabHub metadata not exact");s=s.replace(after,before);}return s;}
+const legacyControl=fabhubPriorHtml(candidate,"index.html").replace(newBlock,oldBlock); // Exact old destructive boot control, sanitized demo payload.
 const old='/LYWU/gas-chemical-workflow-app/index.single.html',newer='/gas-chemical-workflow/',seed=old+'?synthetic-storage-only';
 const server=http.createServer((q,r)=>{const body=q.url===old?legacyControl:q.url===newer?candidate:q.url===seed?'<!doctype html><title>Controlled old-origin storage fixture</title>':null;if(q.method!=='GET'||body===null)return r.writeHead(404).end();r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(body);});
 const key='gas_chemical_workflow_offline_v1';
@@ -32,7 +34,7 @@ async function capturePairedSop(browser,base,mark){
  for(const device of ['desktop','mobile']){
   mark('paired-sop-'+device);const opts={...(device==='mobile'?devices['iPhone 13']:{viewport:{width:1280,height:900},deviceScaleFactor:1}),serviceWorkers:'block',acceptDownloads:true};
   let outgoing=0;
-  async function make(){const context=await browser.newContext(opts);await context.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(outgoing++,r.abort()));return context;}
+  async function make(){const context=await browser.newContext(opts);await context.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base+newer)??(outgoing++,r.abort())));return context;}
   let source,dest;try{
    source=await make();await source.addInitScript(({key,s})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s:invented()});
    const page=await source.newPage();await page.goto(base+newer);const shot=(step,locator,extras=[])=>captureFullContext({page,locator,extras,dir,step,device});
@@ -58,7 +60,7 @@ async function responsiveMatrix(existing,base,mark){
    mark('responsive-'+engine+'-'+width);const c=await br.newContext({...devices[device],viewport:{width,height:720},serviceWorkers:'block'});
    let outward=0;
    try{
-    await c.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
+    await c.route(/^https?:/u,r=>r.request().url()===base+newer&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base+newer)??(outward++,r.abort())));
     const p=await c.newPage();await p.goto(base+newer);assert.equal(await p.evaluate(()=>innerWidth),width);
     await p.locator('[data-page="admin"]').click();
     for(const [field,value] of Object.entries({'emp-id':'MOBILE-TEST','name':'虛構測試人員','dept':'測試部門','phone':'0000000000'})){
@@ -92,7 +94,7 @@ async function responsiveMatrix(existing,base,mark){
  }
 }
 (async()=>{let browser,stage='launch',dev='';const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:dev}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
- for(const d of ['iPhone SE','iPhone 13']){dev=d;const make=async()=>{const c=await browser.newContext({...devices[d],serviceWorkers:'block'});let outward=0;await c.route(/^https?:/u,r=>[base+old,base+newer,base+seed].includes(r.request().url())&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));return {c,check:()=>assert.equal(outward,0)};};
+ for(const d of ['iPhone SE','iPhone 13']){dev=d;const make=async()=>{const c=await browser.newContext({...devices[d],serviceWorkers:'block'});let outward=0;await c.route(/^https?:/u,r=>[base+old,base+newer,base+seed].includes(r.request().url())&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base+newer)??(outward++,r.abort())));return {c,check:()=>assert.equal(outward,0)};};
  let a,b,c;try{
  mark('legacy-destructive-boot-control');a=await make();await a.c.addInitScript(({key,seed})=>localStorage.setItem(key,JSON.stringify(seed)),{key,seed:invented()});const legacy=await a.c.newPage();await legacy.goto(base+old);await legacy.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.employees?.some(x=>x.emp_id==='TEST-EMPLOYEE'),key);assert.deepEqual(ids(await waitState(legacy,1)),['TEST-EMPLOYEE']);assert.equal((await idb(legacy)).work_orders.length,0);a.check();await a.c.close();a=null;
  mark('candidate-fresh-empty');b=await make();const fresh=await b.c.newPage();await fresh.goto(base+newer);await fresh.waitForFunction(k=>localStorage.getItem(k)!==null,key);const empty=await waitState(fresh,0);assert.equal(empty.work_orders.length,0);assert.equal(empty.settings.sync_enabled,false);b.check();await b.c.close();b=null;
