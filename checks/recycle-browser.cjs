@@ -12,7 +12,7 @@ p.on('dialog',async d=>{if(cancel&&d.type()==='prompt')return d.dismiss();if(d.t
 await p.goto(base);await p.locator('[data-page="admin"]').click();
 for(const [field,value] of Object.entries({'emp-id':'RECYCLE-TEST','name':'虛構測試人員','dept':'測試部門','phone':'0000000000'}))await p.locator('#employee-form-'+field).fill(value);
 await p.locator('#btn-employee-add').click();await p.locator('[data-emp-act="delete"][data-emp-id="RECYCLE-TEST"]').waitFor();
-assert.equal(await p.locator('[data-emp-act="delete"][data-emp-id="RECYCLE-TEST"]').innerText(),'需管理模式');
+assert.equal(await p.locator('[data-emp-act="delete"][data-emp-id="RECYCLE-TEST"]').innerText(),'刪除(需管理)');
 await p.locator('#management-mode-switch').check();await p.locator('[data-emp-act="delete"][data-emp-id="RECYCLE-TEST"]').click();
 await p.locator('#workflow-recycle-panel summary').click();const panel=p.locator('#workflow-recycle-list');
 await panel.getByText('RECYCLE-TEST',{exact:false}).waitFor();
