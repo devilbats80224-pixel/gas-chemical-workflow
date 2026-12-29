@@ -27,6 +27,7 @@ test('original manual title, figure order, exact actual assets, and responsive p
  const intent=require('./sop-intent-receipt.json');assert.equal(intent.sourceCommit,'b5e2fd295b0a1e9e9af5c8fbb5edb2f4737945f5');assert.equal(intent.captureRun,52143481425);for(const d of ['desktop','mobile']){const r=intent.devices[d];assert.equal(r.appSha256,'a5a5fd9cd2184b6b36ef967b291723ab5dfd8b7b209f2251d721e9d23c8594d8');assert.equal(r.employeeCount,0);assert.equal(r.workOrderCount,0);assert.equal(r.externalRequests,0);assert.equal(r.publicDefaultOnly,true);assert.equal(r.images.length,1);assert.equal(r.images[0].name,'context-35-'+d+'.png');exact[r.images[0].name]=r.images[0].sha256;}
 
  assert.match(sop,/此瀏覽器不支援同步資料夾，改用支援的電腦瀏覽器/u);
+ for(const d of ['desktop','mobile']){const m=require('./recycle-'+d+'.json'),b=fs.readFileSync(path.join(__dirname,'../sop',m.filename));assert.equal(m.appHash,crypto.createHash('sha256').update(html).digest('hex'));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),m.sha256);assert.equal(b.readUInt32BE(16),m.viewport.width);assert.equal(b.readUInt32BE(20),m.viewport.height);for(const r of Object.values(m.rects))assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=m.viewport.width+1&&r.y+r.height<=m.viewport.height+1);exact[m.filename]=m.sha256;}
  assert.deepEqual([...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]),Object.keys(exact));
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  assert.equal((sop.match(/class="original-figure"/gu)||[]).length,10);
