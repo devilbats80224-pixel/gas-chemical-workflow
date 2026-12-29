@@ -1584,6 +1584,7 @@
 
       <div class="card">
         <h3>資料維護</h3>
+        <details id="workflow-recycle-panel" style="margin-bottom:12px"><summary>回收區</summary><div class="hint">誤刪的員工或工單可還原；工單關聯紀錄一起保留。永久刪除需再次確認，保留最少識別防止舊資料自動復生。</div><div id="workflow-recycle-list"></div></details>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn ghost" id="btn-clear-demo" type="button">一鍵清空示範資料</button>
           <button class="btn ghost" id="btn-rebuild-demo" type="button">重建示範員工主檔（無工單）</button>
@@ -2612,6 +2613,8 @@
             }
           },
           employees: [],
+          recycle_entries: [],
+          recycle_deleted: [],
           work_orders: [],
           work_order_items: [],
           work_order_detector_points: [],
@@ -2630,6 +2633,7 @@
         if (!obj.settings) obj.settings = {};
         if (!obj.sync || typeof obj.sync !== 'object') obj.sync = {};
         if (!Array.isArray(obj.employees)) obj.employees = [];
+        workflowRecycleShape(obj);
         if (!Array.isArray(obj.work_orders)) obj.work_orders = [];
         if (!Array.isArray(obj.work_order_items)) obj.work_order_items = [];
         if (!Array.isArray(obj.work_order_detector_points)) obj.work_order_detector_points = [];
@@ -3252,7 +3256,9 @@
         var dailyCount = state.work_orders.filter(function(o) {
           return getDateKeyFromIso(o.created_at) === formatDateKey(now);
         }).length + 1;
-        return 'WO-' + datePart + '-' + String(dailyCount).padStart(3, '0');
+        var candidate;
+        do{candidate='WO-' + datePart + '-' + String(dailyCount++).padStart(3,'0');}while(getOrderByIdentity('',candidate)||workflowRecycleBlocked(state,'order','',candidate));
+        return candidate;
       }
 
       function getStatusBadge(status) {
@@ -4276,6 +4282,7 @@
       }
 
       function applySyncEvent(eventObj) {
+        if(workflowRecycleBlocked(state,'order',eventObj.order_id,eventObj.order_no))return {result:'error',message:'工單已刪除，未自動復生；事件保留供管理者確認。',changed:false};
         if (eventObj.action_type === SYNC_ACTIONS.create_order) return applyCreateOrderEvent(eventObj);
         if (eventObj.action_type === SYNC_ACTIONS.start_order) return applyStartOrderEvent(eventObj);
         if (eventObj.action_type === SYNC_ACTIONS.end_report_order) return applyEndReportedEvent(eventObj);
@@ -4898,6 +4905,7 @@
         document.getElementById('btn-clear-demo').addEventListener('click', clearDemoData);
         document.getElementById('btn-rebuild-demo').addEventListener('click', rebuildDemoData);
         document.getElementById('btn-clear-all').addEventListener('click', clearAllData);
+        document.getElementById('workflow-recycle-list').addEventListener('click',handleWorkflowRecycle);
       }
 
       function bindModalEvents() {
@@ -5607,6 +5615,7 @@
         renderSyncLogs();
         renderEmployeeForm();
         renderEmployeesTable();
+        renderWorkflowRecycle();
         renderPointHistoryTable();
       }
 
@@ -5853,6 +5862,11 @@
 
         if (mode === 'create') {
           var exists = getEmployeeByEmpId(record.emp_id);
+          if(workflowRecycleBlocked(state,'employee',record.emp_id)){
+            if((state.recycle_entries||[]).some(r=>r.kind==='employee'&&normalizeEmpId(r.key)===normalizeEmpId(record.emp_id))){setEmployeeFormMessage('error','此工號在回收區，請先還原。');return;}
+            if(!window.confirm('此工號曾永久刪除，確定手動重新建立？'))return;
+            state.recycle_deleted=state.recycle_deleted.filter(m=>!workflowRecycleMatches(m,'employee',record.emp_id));
+          }
           if (exists) {
             setEmployeeFormMessage('error', '工號重複，請改用其他工號或改成編輯模式。');
             return;
@@ -5925,6 +5939,127 @@
         showToast('success', nextActive ? '已設為在職。' : '已設為離職。');
       }
 
+
+      /* WORKFLOW_RECYCLE_START */
+      function workflowRecycleClone(value){return JSON.parse(JSON.stringify(value));}
+      function workflowRecycleShape(db){
+        if(!Array.isArray(db.recycle_entries))db.recycle_entries=[];
+        if(!Array.isArray(db.recycle_deleted))db.recycle_deleted=[];
+        return db;
+      }
+      function workflowRecycleMatches(marker,kind,id,no){
+        if(marker.kind!==kind)return false;
+        return kind==='employee'?normalizeEmpId(marker.key)===normalizeEmpId(id):
+          ((id&&String(marker.key)===String(id))||(no&&String(marker.no)===String(no)));
+      }
+      function workflowRecycleBlocked(db,kind,id,no){
+        return (db.recycle_deleted||[]).some(function(m){return workflowRecycleMatches(m,kind,id,no);});
+      }
+      function workflowRecycleMove(db,kind,id){
+        var next=workflowRecycleShape(workflowRecycleClone(db)),record,entry;
+        if(kind==='employee'){
+          record=next.employees.find(function(r){return normalizeEmpId(r.emp_id)===normalizeEmpId(id);});
+          if(!record)throw new Error('找不到員工資料');
+          entry={id:uid('trash'),kind:kind,key:normalizeEmpId(id),at:nowIso(),record:record};
+          next.employees=next.employees.filter(function(r){return normalizeEmpId(r.emp_id)!==entry.key;});
+        }else if(kind==='order'){
+          record=next.work_orders.find(function(r){return r.id===id;});
+          if(!record)throw new Error('找不到工單資料');
+          entry={id:uid('trash'),kind:kind,key:record.id,no:record.order_no,at:nowIso(),record:record,children:{}};
+          next.work_orders=next.work_orders.filter(function(r){return r.id!==id;});
+          ['work_order_items','work_order_detector_points','activity_logs'].forEach(function(k){
+            entry.children[k]=next[k].filter(function(r){return r.work_order_id===id;});
+            next[k]=next[k].filter(function(r){return r.work_order_id!==id;});
+          });
+        }else throw new Error('無效資料種類');
+        // Demo records are deliberately disposable; preserve only user-created records.
+        if(!record.is_demo){
+          entry.id=uid('trash')+'-'+kind+'-'+entry.key;
+          next.recycle_entries.push(entry);
+          if(!workflowRecycleBlocked(next,kind,entry.key,entry.no))
+            next.recycle_deleted.push({kind:kind,key:entry.key,no:entry.no||''});
+        }
+        return next;
+      }
+      function workflowRecycleRestore(db,id){
+        var next=workflowRecycleShape(workflowRecycleClone(db));
+        var entry=next.recycle_entries.find(function(r){return r.id===id;});
+        if(!entry)throw new Error('找不到回收資料');
+        if(entry.kind==='employee'){
+          if(next.employees.some(r=>normalizeEmpId(r.emp_id)===normalizeEmpId(entry.key)))throw new Error('工號已存在，無法還原');
+          next.employees.push(workflowRecycleClone(entry.record));
+        }else if(entry.kind==='order'){
+          if(next.work_orders.some(r=>r.id===entry.key||r.order_no===entry.no))throw new Error('工單識別已存在，無法還原');
+          for(const k of ['work_order_items','work_order_detector_points','activity_logs']){
+            const rows=entry.children?.[k]||[];
+            if(!Array.isArray(rows)||rows.some(r=>r.work_order_id!==entry.key||next[k].some(x=>x.id===r.id)))throw new Error('工單關聯資料衝突，未還原');
+            next[k].push(...workflowRecycleClone(rows));
+          }
+          next.work_orders.push(workflowRecycleClone(entry.record));
+        }else throw new Error('無效資料種類');
+        next.recycle_entries=next.recycle_entries.filter(r=>r.id!==id);
+        next.recycle_deleted=next.recycle_deleted.filter(m=>!workflowRecycleMatches(m,entry.kind,entry.key,entry.no));
+        return next;
+      }
+      function workflowRecyclePurge(db,id){
+        var next=workflowRecycleShape(workflowRecycleClone(db));
+        next.recycle_entries=next.recycle_entries.filter(r=>r.id!==id);
+        return next;
+      }
+      function workflowRecycleMergeBackup(incoming,current){
+        var next=workflowRecycleShape(workflowRecycleClone(incoming));
+        var old=workflowRecycleShape(workflowRecycleClone(current));
+        // Do not let an older complete backup silently recreate a removed live identity.
+        if(next.employees.some(r=>workflowRecycleBlocked(old,'employee',r.emp_id))||next.work_orders.some(r=>workflowRecycleBlocked(old,'order',r.id,r.order_no)))
+          throw new Error('備份含已刪除資料，未覆蓋目前資料；請先從回收區還原要保留的資料。');
+        for(const marker of old.recycle_deleted){
+          if(!workflowRecycleBlocked(next,marker.kind,marker.key,marker.no))next.recycle_deleted.push(marker);
+        }
+        // Local deletion/purge decisions take priority over stale imported recycle copies.
+        next.recycle_entries=next.recycle_entries.filter(e=>!workflowRecycleBlocked(old,e.kind,e.key,e.no));
+        next.recycle_entries.push(...old.recycle_entries);
+        return next;
+      }
+      /* WORKFLOW_RECYCLE_END */
+      function renderWorkflowRecycle(){
+        var el=document.getElementById('workflow-recycle-list');if(!el)return;
+        el.replaceChildren();
+        if(!state.settings.management_mode){
+          el.textContent='開啟管理模式後可查看與管理回收資料。';
+          return;
+        }
+        var entries=state.recycle_entries||[];
+        if(!entries.length){el.textContent='目前沒有回收資料。';return;}
+        entries.forEach(function(entry){
+          var row=document.createElement('div');row.className='card';
+          var title=document.createElement('div');title.textContent=(entry.kind==='employee'?'員工：'+entry.record.name+'（'+entry.key+'）':'工單：'+entry.no)+' ｜ '+formatDateTime(entry.at);
+          row.appendChild(title);
+          var allowed=entry.kind!=='order'||isActionAllowedByTerminal('delete');
+          ['還原','永久刪除'].forEach(function(label,i){
+            var b=document.createElement('button');b.type='button';b.className='btn small '+(i?'danger':'ghost');b.textContent=label;b.disabled=!allowed;b.dataset.recycleId=entry.id;b.dataset.recycleAction=i?'purge':'restore';row.appendChild(b);
+          });el.appendChild(row);
+        });
+      }
+      function handleWorkflowRecycle(e){
+        var b=e.target.closest('button[data-recycle-action]');if(!b||!state.settings.management_mode)return;
+        var entry=(state.recycle_entries||[]).find(r=>r.id===b.dataset.recycleId);
+        if(!entry||(entry.kind==='order'&&!isActionAllowedByTerminal('delete')))return;
+        try{
+          if(b.dataset.recycleAction==='purge'){
+            var label=entry.kind==='employee'?entry.key:entry.no;
+            if(!window.confirm('永久刪除 '+label+'？內容將無法復原。'))return;
+            var typed=window.prompt('請輸入 '+label+' 以確認永久刪除：','');
+            if(String(typed||'').trim()!==String(label).trim())return;
+            state=workflowRecyclePurge(state,entry.id);
+          }else{
+            if(!window.confirm('確認還原這筆原始紀錄與關聯資料？'))return;
+            state=workflowRecycleRestore(state,entry.id);
+          }
+          rebuildPointDictionaryFromOrders();
+          saveState();refreshAll();showToast('success',b.dataset.recycleAction==='purge'?'已永久刪除。':'已還原資料。');
+        }catch(err){showToast('error',err.message);}
+      }
+
       function deleteEmployee(empId) {
         if (!state.settings.management_mode) {
           showToast('error', '刪除員工資料需先開啟管理模式。');
@@ -5945,16 +6080,8 @@
           ? ('此員工曾出現在 ' + relatedCount + ' 筆工單紀錄中，刪除後工單內容仍保留，但無法再以此工號查詢員工主檔。')
           : '確定刪除此員工資料？';
 
-        if (!window.confirm(warning)) return;
-        var second = window.prompt('請輸入員工工號 ' + emp.emp_id + ' 以確認刪除：', '');
-        if (normalizeEmpId(second) !== normalizeEmpId(emp.emp_id)) {
-          showToast('warn', '二次確認未通過，已取消刪除。');
-          return;
-        }
-
-        state.employees = state.employees.filter(function(row) {
-          return normalizeEmpId(row.emp_id) !== normalizeEmpId(emp.emp_id);
-        });
+        if (!window.confirm(warning + '（移至回收區）')) return;
+        state=workflowRecycleMove(state,'employee',emp.emp_id);
 
         if (runtime.employeeForm.mode === 'edit' && runtime.employeeForm.editingEmpId === emp.emp_id) {
           resetEmployeeForm('');
@@ -6385,6 +6512,7 @@
       function upsertApplicantEmployeeFromOrder(data, timestamp) {
         var now = timestamp || nowIso();
         var existing = getEmployeeByEmpId(data.applicant_emp_id);
+        if(!existing&&workflowRecycleBlocked(state,'employee',data.applicant_emp_id))return {created:false,emp:null};
         if (existing) {
           existing.name = data.applicant_name;
           existing.dept = data.applicant_dept;
@@ -6742,18 +6870,10 @@
             showToast('error', '刪除工單需先開啟管理模式。');
             return;
           }
-          var c1 = window.confirm('確定永久刪除此工單？刪除後不可還原。');
+          if(state.sync?.pending_outbox?.some(r=>r.event_obj?.order_no===order.order_no||r.event_obj?.payload?.order_no===order.order_no||r.event_obj?.payload?.work_order_id===order.id)){showToast('warn','此工單尚有待同步事件，請先完成同步再刪除。');return;}
+          var c1 = window.confirm('將此工單與關聯紀錄移至回收區？');
           if (!c1) return;
-          var c2 = window.prompt('請輸入工單單號 ' + order.order_no + ' 以確認刪除：', '');
-          if (String(c2 || '').trim() !== String(order.order_no || '').trim()) {
-            showToast('warn', '二次確認未通過，已取消刪除。');
-            return;
-          }
-
-          state.work_orders = state.work_orders.filter(function(row) { return row.id !== order.id; });
-          state.work_order_items = state.work_order_items.filter(function(item) { return item.work_order_id !== order.id; });
-          state.work_order_detector_points = state.work_order_detector_points.filter(function(point) { return point.work_order_id !== order.id; });
-          state.activity_logs = state.activity_logs.filter(function(log) { return log.work_order_id !== order.id; });
+          state=workflowRecycleMove(state,'order',order.id);
           rebuildPointDictionaryFromOrders();
           closeDetailModal();
           closeEditOrderModal();
@@ -8246,6 +8366,7 @@
             continue;
           }
 
+          if(workflowRecycleBlocked(state,'employee',record.emp_id)){failCount++;if(failSamples.length<5)failSamples.push('第'+(r+1)+'列工號已刪除');continue;}
           var upsert = upsertImportedEmployee(record, sourceType);
           successCount += 1;
           if (upsert === 'overwrite') overwriteCount += 1;
@@ -8485,7 +8606,7 @@
           try {
             var obj = JSON.parse(String(reader.result || '{}'));
             ensureStateShape(obj);
-            state = obj;
+            state = workflowRecycleMergeBackup(obj,state);
             saveState();
             restoreSettingsToUI();
             refreshAll();
@@ -8758,6 +8879,7 @@
             continue;
           }
           var orderId = String(src.id || '').trim() || uid('wo');
+          if(workflowRecycleBlocked(state,'order',orderId,orderNo)){failCount++;if(failSamples.length<5)failSamples.push('第'+(r+1)+'列工單已刪除');continue;}
           var existing = getOrderByIdentity(orderId, orderNo);
           var target = existing || {};
           var createdAt = normalizeDateTimeForStorage(src.created_at || readRowByColumn(row, col.created_at)) || nowIso();
@@ -9313,7 +9435,8 @@
       }
 
       function clearAllData() {
-        var c1 = window.confirm('此操作會刪除全部資料（含員工主檔與工單），是否繼續？');
+        if(state.sync?.pending_outbox?.length){showToast('warn','尚有待同步事件，請先完成同步再清空。');return;}
+        var c1 = window.confirm('此操作會將全部員工與工單資料移至回收區，是否繼續？');
         if (!c1) return;
         var c2 = window.prompt('請輸入 CLEAR 以完成二次確認：', '');
         if (c2 !== 'CLEAR') {
@@ -9331,7 +9454,11 @@
           confirm_before_leave: state.settings.confirm_before_leave
         } : null;
 
-        state = createEmptyState();
+        var recycled=workflowRecycleShape(state);
+        for(const order of state.work_orders.slice())recycled=workflowRecycleMove(recycled,'order',order.id);
+        for(const emp of state.employees.slice())recycled=workflowRecycleMove(recycled,'employee',emp.emp_id);
+        recycled.work_orders=[];recycled.employees=[];recycled.work_order_items=[];recycled.work_order_detector_points=[];recycled.activity_logs=[];
+        state=recycled;state.settings.management_mode=false;state.settings.current_operator_emp_id='';state.settings.current_operator_name='辦公室值班';rebuildPointDictionaryFromOrders();
         if (keepSettings) {
           state.settings.terminal_mode = keepSettings.terminal_mode || state.settings.terminal_mode;
           state.settings.terminal_name = keepSettings.terminal_name || state.settings.terminal_name;

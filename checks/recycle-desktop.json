@@ -1,0 +1,24 @@
+{
+  "filename": "recycle-desktop.png",
+  "device": "desktop",
+  "viewport": {
+    "width": 1100,
+    "height": 900
+  },
+  "rects": {
+    "restore": {
+      "x": 44,
+      "y": 753.78125,
+      "width": 52,
+      "height": 33.296875
+    },
+    "purge": {
+      "x": 96,
+      "y": 753.78125,
+      "width": 82,
+      "height": 33.296875
+    }
+  },
+  "sha256": "c988c8b2f9b6ba7d1ba0e8333b7deed686eac5a8ae805ea949d59f152d8e91b4",
+  "appHash": "fdccda64b62b33a7792c8cd510c8432e727399b02003c67f3752a658a842c9aa"
+}

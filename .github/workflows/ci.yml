@@ -25,6 +25,16 @@ jobs:
         run: npm test
       - name: Exact locked browser engines available
         run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
+      - name: Actual isolated recycle controls in both browser engines
+        env:
+          RECYCLE_CAPTURE_DIR: ${{ runner.temp }}/workflow-recycle
+        run: node checks/recycle-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workflow-recycle
+          path: ${{ runner.temp }}/workflow-recycle
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual original software workflow and dual-device controls
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
