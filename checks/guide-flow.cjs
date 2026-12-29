@@ -21,5 +21,17 @@ const supplement=p.locator('#today-orders-body [data-act="co_sign"]');await img(
 await img('18',detail);await img('19',p.locator('#btn-export-filtered-now'));assert.equal((await state(p,s=>s.work_orders.length===1)).work_orders[0].id,id);
 await p.reload();await nav('today-list').click();const reopened=await state(p,s=>s.work_orders.length===1);assert.equal(reopened.work_orders[0].id,id);assert.equal(reopened.work_orders[0].note,'純軟體測試更正');assert.equal(reopened.work_orders[0].status,'pending');assert.equal(outside,0);
 await nav('admin').click();await img('20',p.locator('#terminal-mode-select'));await img('21',p.locator('#btn-choose-sync-folder'));await img('22',p.locator('#employee-file'));
-console.log(JSON.stringify({device,createdSynthetic:1,correctedSameRecord:true,supplementSameRecordPreview:true,reopened:true,externalRequests:outside,formalRecords:0,liveStateTransitions:0}));await context.close();context=null;await browser.close();browser=null;
+stage=device+'-actual-recycle-synthetic-order';
+p.on('dialog',d=>d.type()==='prompt'?d.accept(number):d.accept());
+await p.locator('#management-mode-switch').check();await nav('today-list').click();
+await p.locator('#today-orders-body [data-act="delete"]').click();
+const deleted=await state(p,s=>s.work_orders.length===0&&s.recycle_entries?.some(e=>e.kind==='order'));
+const trashed=deleted.recycle_entries.find(e=>e.kind==='order');assert.equal(trashed.record.id,id);assert.equal(trashed.record.status,reopened.work_orders[0].status);
+for(const k of ['work_order_items','work_order_detector_points','activity_logs'])assert.deepEqual(trashed.children[k],reopened[k].filter(x=>x.work_order_id===id));
+await nav('admin').click();await p.locator('#workflow-recycle-panel summary').click();await p.locator('#workflow-recycle-list [data-recycle-action="restore"]').click();
+const restored=await state(p,s=>s.work_orders.length===1&&s.recycle_entries?.length===0);assert.deepEqual(restored.work_orders[0],reopened.work_orders[0]);for(const k of ['work_order_items','work_order_detector_points','activity_logs'])assert.deepEqual(restored[k].filter(x=>x.work_order_id===id),reopened[k].filter(x=>x.work_order_id===id));
+await nav('today-list').click();await p.locator('#today-orders-body [data-act="delete"]').click();await state(p,s=>s.work_orders.length===0&&s.recycle_entries?.length===1);
+await nav('admin').click();if(await p.locator('#workflow-recycle-panel').getAttribute('open')===null)await p.locator('#workflow-recycle-panel summary').click();await p.locator('#workflow-recycle-list [data-recycle-action="purge"]').click();
+const purged=await state(p,s=>s.work_orders.length===0&&s.recycle_entries?.length===0);assert.ok(purged.recycle_deleted.some(e=>e.kind==='order'&&e.key===id));assert.equal(outside,0);
+console.log(JSON.stringify({device,createdSynthetic:1,correctedSameRecord:true,supplementSameRecordPreview:true,reopened:true,syntheticOrderRecycleRestoredAndPurged:true,externalRequests:outside,formalRecords:0,liveStateTransitions:0}));await context.close();context=null;await browser.close();browser=null;
 }}catch(e){console.error(JSON.stringify({stage,expected:'isolated actual visible software flow',actual:String(e.message).split('\n')[0]}));process.exitCode=1;}finally{await context?.close();await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}})();
