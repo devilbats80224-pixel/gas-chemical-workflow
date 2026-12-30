@@ -1,0 +1,162 @@
+[
+  {
+    "image": "context-11-desktop.png",
+    "old": "點選狀態卡",
+    "new": "依作業狀態查看清單"
+  },
+  {
+    "image": "context-11-mobile.png",
+    "old": "點選狀態卡",
+    "new": "依作業狀態查看清單"
+  },
+  {
+    "image": "context-12-desktop.png",
+    "old": "查看申請人輸入欄",
+    "new": "確認申請人資料欄"
+  },
+  {
+    "image": "context-12-mobile.png",
+    "old": "查看申請人輸入欄",
+    "new": "確認申請人資料欄"
+  },
+  {
+    "image": "context-23-desktop.png",
+    "old": "查看第二簽到角色欄",
+    "new": "確認第二簽到角色欄"
+  },
+  {
+    "image": "context-23-mobile.png",
+    "old": "查看第二簽到角色欄",
+    "new": "確認第二簽到角色欄"
+  },
+  {
+    "image": "context-31-desktop.png",
+    "old": "查看品項名稱輸入欄",
+    "new": "確認申請品項名稱欄"
+  },
+  {
+    "image": "context-31-mobile.png",
+    "old": "查看品項名稱輸入欄",
+    "new": "確認申請品項名稱欄"
+  },
+  {
+    "image": "context-13-desktop.png",
+    "old": "查看送出入口",
+    "new": "查看申請送出位置"
+  },
+  {
+    "image": "context-13-mobile.png",
+    "old": "查看送出入口",
+    "new": "查看申請送出位置"
+  },
+  {
+    "image": "context-32-desktop.png",
+    "old": "點選日期篩選欄",
+    "new": "依作業日期查詢紀錄"
+  },
+  {
+    "image": "context-32-mobile.png",
+    "old": "點選日期篩選欄",
+    "new": "依作業日期查詢紀錄"
+  },
+  {
+    "image": "context-15-desktop.png",
+    "old": "查看資料列的操作欄",
+    "new": "查看指定紀錄的操作"
+  },
+  {
+    "image": "context-15-mobile.png",
+    "old": "查看資料列的操作欄",
+    "new": "查看指定紀錄的操作"
+  },
+  {
+    "image": "context-20-desktop.png",
+    "old": "查看終端角色設定",
+    "new": "查看終端角色選擇"
+  },
+  {
+    "image": "context-20-mobile.png",
+    "old": "查看終端角色設定",
+    "new": "查看終端角色選擇"
+  },
+  {
+    "image": "context-02-desktop.png",
+    "old": "查看員工主檔工號欄",
+    "new": "確認員工主檔工號欄"
+  },
+  {
+    "image": "context-02-mobile.png",
+    "old": "查看員工主檔工號欄",
+    "new": "確認員工主檔工號欄"
+  },
+  {
+    "image": "context-03-mobile.png",
+    "old": "查看新增員工入口",
+    "new": "查看建立員工資料入口"
+  },
+  {
+    "image": "context-22-desktop.png",
+    "old": "點選員工資料檔案",
+    "new": "選擇要匯入的員工檔"
+  },
+  {
+    "image": "context-22-mobile.png",
+    "old": "點選員工資料檔案",
+    "new": "選擇要匯入的員工檔"
+  },
+  {
+    "image": "native-picker-assets/workflow-native-employee-selected.png",
+    "old": "按 Open／開啟",
+    "new": "開啟所選資料檔"
+  },
+  {
+    "image": "context-07-desktop.png",
+    "old": "點選匯出完整備份",
+    "new": "下載完整資料備份"
+  },
+  {
+    "image": "context-07-mobile.png",
+    "old": "點選匯出完整備份",
+    "new": "下載完整資料備份"
+  },
+  {
+    "image": "context-08-desktop.png",
+    "old": "點選匯入完整備份",
+    "new": "選擇要還原的備份"
+  },
+  {
+    "image": "context-08-mobile.png",
+    "old": "點選匯入完整備份",
+    "new": "選擇要還原的備份"
+  },
+  {
+    "image": "native-picker-assets/workflow-native-backup-selected.png",
+    "old": "按 Open／開啟",
+    "new": "開啟所選資料檔"
+  },
+  {
+    "image": "native-picker-assets/workflow-native-backup-confirm.png",
+    "old": "確認才按 OK",
+    "new": "核對後確認匯入"
+  },
+  {
+    "image": "context-21-desktop.png",
+    "old": "查看同步資料夾入口",
+    "new": "查看共用資料夾連接入口"
+  },
+  {
+    "image": "context-21-mobile.png",
+    "old": "查看手機同步",
+    "new": "查看手機同步支援狀態"
+  },
+  {
+    "image": "context-35-desktop.png",
+    "old": "查看同步設定工具區",
+    "new": "查看同步設定及工具"
+  },
+  {
+    "image": "context-35-mobile.png",
+    "old": "查看同步設定工具區",
+    "new": "查看同步設定及工具"
+  }
+]

@@ -65,11 +65,11 @@
       "file": "context-11-desktop.png",
       "rows": [
         {
-          "label": "1 點選狀態卡",
+          "label": "1 依作業狀態查看清單",
           "rect": [
             124,
             433,
-            112,
+            180,
             23
           ],
           "sourceRect": [
@@ -95,11 +95,11 @@
       "file": "context-11-mobile.png",
       "rows": [
         {
-          "label": "1 點選狀態卡",
+          "label": "1 依作業狀態查看清單",
           "rect": [
             34,
             382,
-            100,
+            160,
             21
           ],
           "sourceRect": [
@@ -185,7 +185,7 @@
       "file": "context-12-desktop.png",
       "rows": [
         {
-          "label": "1 查看申請人輸入欄",
+          "label": "1 確認申請人資料欄",
           "rect": [
             79,
             475,
@@ -215,7 +215,7 @@
       "file": "context-12-mobile.png",
       "rows": [
         {
-          "label": "1 查看申請人輸入欄",
+          "label": "1 確認申請人資料欄",
           "rect": [
             232,
             285,
@@ -245,7 +245,7 @@
       "file": "context-23-desktop.png",
       "rows": [
         {
-          "label": "1 查看第二簽到角色欄",
+          "label": "1 確認第二簽到角色欄",
           "rect": [
             91,
             476,
@@ -275,7 +275,7 @@
       "file": "context-23-mobile.png",
       "rows": [
         {
-          "label": "1 查看第二簽到角色欄",
+          "label": "1 確認第二簽到角色欄",
           "rect": [
             202,
             280,
@@ -305,7 +305,7 @@
       "file": "context-31-desktop.png",
       "rows": [
         {
-          "label": "1 查看品項名稱輸入欄",
+          "label": "1 確認申請品項名稱欄",
           "rect": [
             399,
             633,
@@ -335,7 +335,7 @@
       "file": "context-31-mobile.png",
       "rows": [
         {
-          "label": "1 查看品項名稱輸入欄",
+          "label": "1 確認申請品項名稱欄",
           "rect": [
             64,
             355,
@@ -365,11 +365,11 @@
       "file": "context-13-desktop.png",
       "rows": [
         {
-          "label": "1 查看送出入口",
+          "label": "1 查看申請送出位置",
           "rect": [
             28,
             791,
-            129,
+            163,
             23
           ],
           "sourceRect": [
@@ -395,11 +395,11 @@
       "file": "context-13-mobile.png",
       "rows": [
         {
-          "label": "1 查看送出入口",
+          "label": "1 查看申請送出位置",
           "rect": [
             22,
             561,
-            115,
+            145,
             21
           ],
           "sourceRect": [
@@ -485,11 +485,11 @@
       "file": "context-32-desktop.png",
       "rows": [
         {
-          "label": "1 點選日期篩選欄",
+          "label": "1 依作業日期查詢紀錄",
           "rect": [
-            661,
+            660,
             601,
-            146,
+            180,
             23
           ],
           "sourceRect": [
@@ -515,11 +515,11 @@
       "file": "context-32-mobile.png",
       "rows": [
         {
-          "label": "1 點選日期篩選欄",
+          "label": "1 依作業日期查詢紀錄",
           "rect": [
             106,
             360,
-            130,
+            160,
             21
           ],
           "sourceRect": [
@@ -545,7 +545,7 @@
       "file": "context-15-desktop.png",
       "rows": [
         {
-          "label": "1 查看資料列的操作欄",
+          "label": "1 查看指定紀錄的操作",
           "rect": [
             1033,
             662,
@@ -575,7 +575,7 @@
       "file": "context-15-mobile.png",
       "rows": [
         {
-          "label": "1 查看資料列的操作欄",
+          "label": "1 查看指定紀錄的操作",
           "rect": [
             203,
             516,
@@ -605,7 +605,7 @@
       "file": "context-20-desktop.png",
       "rows": [
         {
-          "label": "1 查看終端角色設定",
+          "label": "1 查看終端角色選擇",
           "rect": [
             46,
             476,
@@ -635,7 +635,7 @@
       "file": "context-20-mobile.png",
       "rows": [
         {
-          "label": "1 查看終端角色設定",
+          "label": "1 查看終端角色選擇",
           "rect": [
             106,
             280,
@@ -665,7 +665,7 @@
       "file": "context-02-desktop.png",
       "rows": [
         {
-          "label": "1 查看員工主檔工號欄",
+          "label": "1 確認員工主檔工號欄",
           "rect": [
             142,
             493,
@@ -695,7 +695,7 @@
       "file": "context-02-mobile.png",
       "rows": [
         {
-          "label": "1 查看員工主檔工號欄",
+          "label": "1 確認員工主檔工號欄",
           "rect": [
             181,
             285,
@@ -725,11 +725,11 @@
       "file": "context-03-mobile.png",
       "rows": [
         {
-          "label": "1 查看新增員工入口",
+          "label": "1 查看建立員工資料入口",
           "rect": [
             22,
             357,
-            145,
+            175,
             21
           ],
           "sourceRect": [
@@ -755,11 +755,11 @@
       "file": "context-22-desktop.png",
       "rows": [
         {
-          "label": "1 點選員工資料檔案",
+          "label": "1 選擇要匯入的員工檔",
           "rect": [
             28,
             465,
-            163,
+            180,
             23
           ],
           "sourceRect": [
@@ -785,11 +785,11 @@
       "file": "context-22-mobile.png",
       "rows": [
         {
-          "label": "1 點選員工資料檔案",
+          "label": "1 選擇要匯入的員工檔",
           "rect": [
             175,
             351,
-            145,
+            160,
             21
           ],
           "sourceRect": [
@@ -864,11 +864,11 @@
           "font": 17
         },
         {
-          "label": "2 按 Open／開啟",
+          "label": "2 開啟所選資料檔",
           "rect": [
             1284,
             880,
-            145,
+            146,
             23
           ],
           "sourceRect": [
@@ -954,7 +954,7 @@
       "file": "context-07-desktop.png",
       "rows": [
         {
-          "label": "1 點選匯出完整備份",
+          "label": "1 下載完整資料備份",
           "rect": [
             181,
             402,
@@ -984,7 +984,7 @@
       "file": "context-07-mobile.png",
       "rows": [
         {
-          "label": "1 點選匯出完整備份",
+          "label": "1 下載完整資料備份",
           "rect": [
             160,
             287,
@@ -1014,7 +1014,7 @@
       "file": "context-08-desktop.png",
       "rows": [
         {
-          "label": "1 點選匯入完整備份",
+          "label": "1 選擇要還原的備份",
           "rect": [
             507,
             402,
@@ -1044,7 +1044,7 @@
       "file": "context-08-mobile.png",
       "rows": [
         {
-          "label": "1 點選匯入完整備份",
+          "label": "1 選擇要還原的備份",
           "rect": [
             234,
             310,
@@ -1123,11 +1123,11 @@
           "font": 17
         },
         {
-          "label": "2 按 Open／開啟",
+          "label": "2 開啟所選資料檔",
           "rect": [
             1284,
             880,
-            145,
+            146,
             23
           ],
           "sourceRect": [
@@ -1153,11 +1153,11 @@
       "file": "native-picker-assets/workflow-native-backup-confirm.png",
       "rows": [
         {
-          "label": "1 確認才按 OK",
+          "label": "1 核對後確認匯入",
           "rect": [
-            712,
+            691,
             160,
-            125,
+            146,
             23
           ],
           "sourceRect": [
@@ -1243,11 +1243,11 @@
       "file": "context-21-desktop.png",
       "rows": [
         {
-          "label": "1 查看同步資料夾入口",
+          "label": "1 查看共用資料夾連接入口",
           "rect": [
-            987,
+            953,
             475,
-            180,
+            214,
             23
           ],
           "sourceRect": [
@@ -1273,11 +1273,11 @@
       "file": "context-21-mobile.png",
       "rows": [
         {
-          "label": "1 查看手機同步",
+          "label": "1 查看手機同步支援狀態",
           "rect": [
             121,
             356,
-            115,
+            175,
             21
           ],
           "sourceRect": [
@@ -1303,7 +1303,7 @@
       "file": "context-35-desktop.png",
       "rows": [
         {
-          "label": "1 查看同步設定工具區",
+          "label": "1 查看同步設定及工具",
           "rect": [
             109,
             475,
@@ -1333,7 +1333,7 @@
       "file": "context-35-mobile.png",
       "rows": [
         {
-          "label": "1 查看同步設定工具區",
+          "label": "1 查看同步設定及工具",
           "rect": [
             40,
             238,
