@@ -49,6 +49,16 @@ jobs:
           path: ${{ runner.temp }}/workflow-public-sop
           if-no-files-found: error
           retention-days: 7
+      - name: Actual red action SOP and native chooser guide in both engines
+        env:
+          WORKFLOW_RED_ACTION_REVIEW: ${{ runner.temp }}/workflow-red-action-review
+        run: node checks/red-action-guide-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workflow-red-action-review
+          path: ${{ runner.temp }}/workflow-red-action-review
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual isolated mobile workflow regression
         env:
           WORKFLOW_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/workflow-synthetic-sop
