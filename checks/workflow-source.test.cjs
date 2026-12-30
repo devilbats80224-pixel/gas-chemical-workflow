@@ -99,11 +99,11 @@ test('recoverable employee and order deletion preserves exact linked history; id
 test('each actual SOP image gives numbered red action and adjacent next step; real native inputs and confirmation',()=>{
  const read=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  const figures=[...read.matchAll(/<figure class="shot (?:desktop|mobile)">([\s\S]*?)<\/figure>/gu)];assert.equal(figures.length,39);
- for(const [,body] of figures){assert.match(body,/class="shot-instruction">1．[^<]+</u);assert.match(body,/class="shot-visual"/u);assert.match(body,/class="shot-next">[^<]+</u);assert.match(body,/class="shot-number"/u);}
+ for(const [,body] of figures){assert.doesNotMatch(body,/class="shot-instruction"/u);assert.match(body,/class="local-red-action"[^>]*>1 [^<]+</u);assert.match(body,/class="shot-visual"/u);assert.match(body,/class="shot-next">[^<]+</u);assert.match(body,/class="shot-number"/u);}
  const native=require('../sop/native-picker-assets/receipt.json');
  assert.equal(native.appSHA,crypto.createHash('sha256').update(html).digest('hex'));assert.ok(native.publicPresetOnly&&native.isolatedHome&&native.noPrivateFiles&&native.actualNoPeopleAndOrders&&native.actualEmployeeTemplateSelected&&native.actualZeroEmployeeImport&&native.actualBackupRestored&&native.actualConfirmed);
  assert.equal(native.captures.length,5);
  for(const c of native.captures){const b=fs.readFileSync(path.join(__dirname,'../sop/native-picker-assets',c.name));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),c.sha256);assert.equal(b.readUInt32BE(16),1440);assert.equal(b.readUInt32BE(20),1000);assert.ok(read.includes('native-picker-assets/'+c.name));}
  assert.equal((read.match(/class="native-picker-capture"/gu)||[]).length,5);
- assert.equal((read.match(/class="recycle-action"/gu)||[]).length,2);
+ assert.doesNotMatch(read,/class="recycle-action"/u);assert.equal((read.match(/class="local-red-action"/gu)||[]).length,50);
 });
