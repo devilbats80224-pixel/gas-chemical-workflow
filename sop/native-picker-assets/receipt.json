@@ -1,0 +1,72 @@
+{
+  "schema": "gas-chemical-actual-native-chooser-v1",
+  "appSHA": "fdccda64b62b33a7792c8cd510c8432e727399b02003c67f3752a658a842c9aa",
+  "publicPresetOnly": true,
+  "isolatedHome": true,
+  "noPrivateFiles": true,
+  "captures": [
+    {
+      "name": "workflow-native-employee-open.png",
+      "kind": "native-open",
+      "sha256": "82c42d8896c202afa420b225c4a35cb5607effcf66404e22dacb809761644cca",
+      "bytes": 113407,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6291463\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "workflow-native-employee-selected.png",
+      "kind": "native-file-path-entered",
+      "sha256": "434c7d751df7556c50f4462e401596fdb09a180aa9e8d51f6143e71ad0cd866e",
+      "bytes": 114359,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6291463\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "workflow-native-backup-open.png",
+      "kind": "native-open",
+      "sha256": "e1510f8a7e8c92b9871ee44a9a680af38a7e79b523074a943869c085b9dbeb4e",
+      "bytes": 145028,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6292678\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "workflow-native-backup-selected.png",
+      "kind": "native-file-path-entered",
+      "sha256": "0aafd6adea24cc418d5159a43b9edcca0fec75fea6e06ab91ca558928347ccb0",
+      "bytes": 143064,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6292678\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "workflow-native-backup-confirm.png",
+      "kind": "actual-overwrite-confirmation",
+      "sha256": "a29eac1fa3a02fc5526417222d3d33ec80a0179c332153b240cc7d5b0bf4bc21",
+      "bytes": 198474,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "送氣／送化作業申請與隔離管理系統 - Google Chrome for Testing",
+      "windowGeometry": "WINDOW=4194307\nX=1\nY=1\nWIDTH=1439\nHEIGHT=999\nSCREEN=0"
+    }
+  ],
+  "actualNoPeopleAndOrders": true,
+  "publicEmployeeHeaderSHA": "13c7744389cbd14af9b805edff8192aa9d3ec916f7fc30892ffad7b463c0c070",
+  "publicEmployeeRows": 0,
+  "realNativeChooser": true,
+  "actualEmployeeTemplateSelected": true,
+  "actualZeroEmployeeImport": true,
+  "actualBackupSHA": "5c1bd0abf1ff2876f443b7f6f66a87ce2f183ed017fd58dbe88b0a96a1948f2c",
+  "actualBackupBytes": 1234,
+  "actualFilename": "offline_workflow_backup_20261230.json",
+  "actualConfirmationText": "匯入備份會覆蓋目前所有資料，是否繼續？",
+  "actualBackupSelected": true,
+  "actualBackupRestored": true,
+  "actualConfirmed": true
+}

@@ -28,8 +28,8 @@ test('original manual title, figure order, exact actual assets, and responsive p
 
  assert.match(sop,/此瀏覽器不支援同步資料夾，改用支援的電腦瀏覽器/u);
  for(const d of ['desktop','mobile']){const m=require('./recycle-'+d+'.json'),b=fs.readFileSync(path.join(__dirname,'../sop',m.filename));assert.equal(m.appHash,crypto.createHash('sha256').update(html).digest('hex'));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),m.sha256);assert.equal(b.readUInt32BE(16),m.viewport.width);assert.equal(b.readUInt32BE(20),m.viewport.height);for(const r of Object.values(m.rects))assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=m.viewport.width+1&&r.y+r.height<=m.viewport.height+1);exact[m.filename]=m.sha256;}
- assert.deepEqual([...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]),Object.keys(exact));
- assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
+ assert.deepEqual([...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]).filter(n=>!n.startsWith('native-picker-assets/')),Object.keys(exact));
+ assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html','native-picker-assets',...Object.keys(exact)].sort());
  assert.equal((sop.match(/class="original-figure"/gu)||[]).length,10);
  assert.equal((sop.match(/class="shot desktop"/gu)||[]).length,19);assert.equal((sop.match(/class="shot mobile"/gu)||[]).length,20);
  assert.match(sop,/送氣／送化作業申請與隔離管理系統 SOP/u);assert.match(sop,/SOP 操作手冊（圖文版）/u);assert.match(sop,/context-11-mobile\.png" alt="狀態卡篩選｜手機操作"/u);assert.match(sop,/不是現場作業或安全判斷指引/u);assert.doesNotMatch(sop,/查看完整原始截圖/u);assert.match(sop,/@media print/u);
@@ -94,4 +94,16 @@ test('recoverable employee and order deletion preserves exact linked history; id
  assert.equal(JSON.stringify(purged).includes('"name":"test"'),false);
  assert.throws(()=>ctx.workflowRecycleMergeBackup(sample,purged),/已刪除/);
  assert.ok(html.includes('id="workflow-recycle-list"'));
+});
+
+test('each actual SOP image gives numbered red action and adjacent next step; real native inputs and confirmation',()=>{
+ const read=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
+ const figures=[...read.matchAll(/<figure class="shot (?:desktop|mobile)">([\s\S]*?)<\/figure>/gu)];assert.equal(figures.length,39);
+ for(const [,body] of figures){assert.doesNotMatch(body,/class="shot-instruction"/u);assert.match(body,/class="local-red-action"[^>]*>1 [^<]+</u);assert.match(body,/class="shot-visual"/u);assert.match(body,/class="shot-next">[^<]+</u);assert.match(body,/class="shot-number"/u);}
+ const native=require('../sop/native-picker-assets/receipt.json');
+ assert.equal(native.appSHA,crypto.createHash('sha256').update(html).digest('hex'));assert.ok(native.publicPresetOnly&&native.isolatedHome&&native.noPrivateFiles&&native.actualNoPeopleAndOrders&&native.actualEmployeeTemplateSelected&&native.actualZeroEmployeeImport&&native.actualBackupRestored&&native.actualConfirmed);
+ assert.equal(native.captures.length,5);
+ for(const c of native.captures){const b=fs.readFileSync(path.join(__dirname,'../sop/native-picker-assets',c.name));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),c.sha256);assert.equal(b.readUInt32BE(16),1440);assert.equal(b.readUInt32BE(20),1000);assert.ok(read.includes('native-picker-assets/'+c.name));}
+ assert.equal((read.match(/class="native-picker-capture"/gu)||[]).length,5);
+ assert.doesNotMatch(read,/class="recycle-action"/u);assert.equal((read.match(/class="local-red-action"/gu)||[]).length,50);
 });

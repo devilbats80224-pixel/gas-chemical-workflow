@@ -1,0 +1,1461 @@
+{
+  "schema": "adjacent-source-control-v1",
+  "images": [
+    {
+      "file": "context-10-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看目前終端角色",
+          "rect": [
+            941,
+            151,
+            163,
+            23
+          ],
+          "sourceRect": [
+            942,
+            112,
+            311,
+            37
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-10-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看目前終端角色",
+          "rect": [
+            238,
+            227,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            268,
+            305,
+            37
+          ],
+          "side": "top",
+          "gap": 20,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-11-desktop.png",
+      "rows": [
+        {
+          "label": "1 點選狀態卡",
+          "rect": [
+            124,
+            433,
+            112,
+            23
+          ],
+          "sourceRect": [
+            27,
+            458,
+            240,
+            91
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-11-mobile.png",
+      "rows": [
+        {
+          "label": "1 點選狀態卡",
+          "rect": [
+            34,
+            382,
+            100,
+            21
+          ],
+          "sourceRect": [
+            23,
+            285,
+            169,
+            95
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-33-desktop.png",
+      "rows": [
+        {
+          "label": "1 在快速搜尋欄輸入關鍵字",
+          "rect": [
+            28,
+            696,
+            214,
+            23
+          ],
+          "sourceRect": [
+            27,
+            648,
+            816,
+            46
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-33-mobile.png",
+      "rows": [
+        {
+          "label": "1 在快速搜尋欄輸入關鍵字",
+          "rect": [
+            103,
+            342,
+            190,
+            21
+          ],
+          "sourceRect": [
+            23,
+            365,
+            344,
+            49
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-12-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看申請人輸入欄",
+          "rect": [
+            79,
+            475,
+            163,
+            23
+          ],
+          "sourceRect": [
+            27,
+            427,
+            304,
+            46
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-12-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看申請人輸入欄",
+          "rect": [
+            232,
+            285,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            308,
+            344,
+            49
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-23-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看第二簽到角色欄",
+          "rect": [
+            91,
+            476,
+            180,
+            23
+          ],
+          "sourceRect": [
+            38,
+            427,
+            298,
+            47
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-23-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看第二簽到角色欄",
+          "rect": [
+            202,
+            280,
+            160,
+            21
+          ],
+          "sourceRect": [
+            34,
+            303,
+            322,
+            59
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-31-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看品項名稱輸入欄",
+          "rect": [
+            399,
+            633,
+            180,
+            23
+          ],
+          "sourceRect": [
+            399,
+            591,
+            262,
+            40
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-31-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看品項名稱輸入欄",
+          "rect": [
+            64,
+            355,
+            160,
+            21
+          ],
+          "sourceRect": [
+            65,
+            311,
+            259,
+            42
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-13-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看送出入口",
+          "rect": [
+            28,
+            791,
+            129,
+            23
+          ],
+          "sourceRect": [
+            27,
+            816,
+            102,
+            45
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-13-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看送出入口",
+          "rect": [
+            22,
+            561,
+            115,
+            21
+          ],
+          "sourceRect": [
+            23,
+            584,
+            102,
+            44
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-14-desktop.png",
+      "rows": [
+        {
+          "label": "1 在歷史搜尋欄輸入關鍵字",
+          "rect": [
+            79,
+            528,
+            214,
+            23
+          ],
+          "sourceRect": [
+            27,
+            553,
+            406,
+            46
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-14-mobile.png",
+      "rows": [
+        {
+          "label": "1 在歷史搜尋欄輸入關鍵字",
+          "rect": [
+            76,
+            285,
+            190,
+            21
+          ],
+          "sourceRect": [
+            23,
+            308,
+            344,
+            49
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-32-desktop.png",
+      "rows": [
+        {
+          "label": "1 點選日期篩選欄",
+          "rect": [
+            661,
+            601,
+            146,
+            23
+          ],
+          "sourceRect": [
+            642,
+            548,
+            201,
+            51
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-32-mobile.png",
+      "rows": [
+        {
+          "label": "1 點選日期篩選欄",
+          "rect": [
+            106,
+            360,
+            130,
+            21
+          ],
+          "sourceRect": [
+            23,
+            307,
+            344,
+            51
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-15-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看資料列的操作欄",
+          "rect": [
+            1033,
+            662,
+            180,
+            23
+          ],
+          "sourceRect": [
+            1033,
+            687,
+            219,
+            47
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-15-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看資料列的操作欄",
+          "rect": [
+            203,
+            516,
+            160,
+            21
+          ],
+          "sourceRect": [
+            204,
+            539,
+            162,
+            46
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-20-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看終端角色設定",
+          "rect": [
+            46,
+            476,
+            163,
+            23
+          ],
+          "sourceRect": [
+            27,
+            427,
+            304,
+            47
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-20-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看終端角色設定",
+          "rect": [
+            106,
+            280,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            303,
+            344,
+            59
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-02-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看員工主檔工號欄",
+          "rect": [
+            142,
+            493,
+            180,
+            23
+          ],
+          "sourceRect": [
+            27,
+            427,
+            304,
+            46
+          ],
+          "side": "bottom",
+          "gap": 20,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-02-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看員工主檔工號欄",
+          "rect": [
+            181,
+            285,
+            160,
+            21
+          ],
+          "sourceRect": [
+            23,
+            308,
+            344,
+            49
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-03-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看新增員工入口",
+          "rect": [
+            22,
+            357,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            310,
+            102,
+            45
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-22-desktop.png",
+      "rows": [
+        {
+          "label": "1 點選員工資料檔案",
+          "rect": [
+            28,
+            465,
+            163,
+            23
+          ],
+          "sourceRect": [
+            27,
+            438,
+            257,
+            25
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-22-mobile.png",
+      "rows": [
+        {
+          "label": "1 點選員工資料檔案",
+          "rect": [
+            175,
+            351,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            315,
+            331,
+            34
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "native-picker-assets/workflow-native-employee-open.png",
+      "rows": [
+        {
+          "label": "1 找到檔案所在資料夾",
+          "rect": [
+            364,
+            196,
+            180,
+            23
+          ],
+          "sourceRect": [
+            364,
+            169,
+            917,
+            25
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "native-picker-assets/workflow-native-employee-selected.png",
+      "rows": [
+        {
+          "label": "1 核對檔名",
+          "rect": [
+            413,
+            139,
+            95,
+            23
+          ],
+          "sourceRect": [
+            370,
+            103,
+            905,
+            34
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        },
+        {
+          "label": "2 按 Open／開啟",
+          "rect": [
+            1284,
+            880,
+            145,
+            23
+          ],
+          "sourceRect": [
+            1190,
+            879,
+            86,
+            35
+          ],
+          "side": "right",
+          "gap": 8,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-04-desktop.png",
+      "rows": [
+        {
+          "label": "1 輸入員工查詢關鍵字",
+          "rect": [
+            112,
+            402,
+            180,
+            23
+          ],
+          "sourceRect": [
+            27,
+            427,
+            816,
+            46
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-04-mobile.png",
+      "rows": [
+        {
+          "label": "1 輸入員工查詢關鍵字",
+          "rect": [
+            106,
+            285,
+            160,
+            21
+          ],
+          "sourceRect": [
+            23,
+            308,
+            344,
+            49
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-07-desktop.png",
+      "rows": [
+        {
+          "label": "1 點選匯出完整備份",
+          "rect": [
+            181,
+            402,
+            163,
+            23
+          ],
+          "sourceRect": [
+            27,
+            427,
+            216,
+            45
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-07-mobile.png",
+      "rows": [
+        {
+          "label": "1 點選匯出完整備份",
+          "rect": [
+            160,
+            287,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            310,
+            209,
+            44
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-08-desktop.png",
+      "rows": [
+        {
+          "label": "1 點選匯入完整備份",
+          "rect": [
+            507,
+            402,
+            163,
+            23
+          ],
+          "sourceRect": [
+            508,
+            427,
+            217,
+            45
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-08-mobile.png",
+      "rows": [
+        {
+          "label": "1 點選匯入完整備份",
+          "rect": [
+            234,
+            310,
+            145,
+            21
+          ],
+          "sourceRect": [
+            23,
+            310,
+            209,
+            44
+          ],
+          "side": "right",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "native-picker-assets/workflow-native-backup-open.png",
+      "rows": [
+        {
+          "label": "1 找到檔案所在資料夾",
+          "rect": [
+            364,
+            196,
+            180,
+            23
+          ],
+          "sourceRect": [
+            364,
+            169,
+            917,
+            25
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "native-picker-assets/workflow-native-backup-selected.png",
+      "rows": [
+        {
+          "label": "1 核對檔名",
+          "rect": [
+            413,
+            139,
+            95,
+            23
+          ],
+          "sourceRect": [
+            370,
+            103,
+            905,
+            34
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        },
+        {
+          "label": "2 按 Open／開啟",
+          "rect": [
+            1284,
+            880,
+            145,
+            23
+          ],
+          "sourceRect": [
+            1190,
+            879,
+            86,
+            35
+          ],
+          "side": "right",
+          "gap": 8,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "native-picker-assets/workflow-native-backup-confirm.png",
+      "rows": [
+        {
+          "label": "1 確認才按 OK",
+          "rect": [
+            712,
+            160,
+            125,
+            23
+          ],
+          "sourceRect": [
+            839,
+            168,
+            90,
+            47
+          ],
+          "side": "left",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-19-desktop.png",
+      "rows": [
+        {
+          "label": "1 匯出查詢結果",
+          "rect": [
+            747,
+            402,
+            129,
+            23
+          ],
+          "sourceRect": [
+            729,
+            427,
+            248,
+            45
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-19-mobile.png",
+      "rows": [
+        {
+          "label": "1 匯出查詢結果",
+          "rect": [
+            232,
+            287,
+            115,
+            21
+          ],
+          "sourceRect": [
+            23,
+            310,
+            241,
+            44
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-21-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看同步資料夾入口",
+          "rect": [
+            987,
+            475,
+            180,
+            23
+          ],
+          "sourceRect": [
+            1083,
+            428,
+            170,
+            45
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-21-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看手機同步",
+          "rect": [
+            121,
+            356,
+            115,
+            21
+          ],
+          "sourceRect": [
+            23,
+            311,
+            344,
+            43
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-35-desktop.png",
+      "rows": [
+        {
+          "label": "1 查看同步設定工具區",
+          "rect": [
+            109,
+            475,
+            180,
+            23
+          ],
+          "sourceRect": [
+            27,
+            428,
+            1226,
+            45
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "context-35-mobile.png",
+      "rows": [
+        {
+          "label": "1 查看同步設定工具區",
+          "rect": [
+            40,
+            238,
+            160,
+            21
+          ],
+          "sourceRect": [
+            23,
+            261,
+            344,
+            143
+          ],
+          "side": "top",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "recycle-desktop.png",
+      "rows": [
+        {
+          "label": "1 還原誤刪資料",
+          "rect": [
+            43,
+            789,
+            129,
+            23
+          ],
+          "sourceRect": [
+            44,
+            754,
+            52,
+            33
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        },
+        {
+          "label": "2 永久刪除需再次確認",
+          "rect": [
+            180,
+            773,
+            180,
+            23
+          ],
+          "sourceRect": [
+            96,
+            754,
+            82,
+            33
+          ],
+          "side": "right",
+          "gap": 2,
+          "mode": "blank",
+          "font": 17
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "recycle-mobile.png",
+      "rows": [
+        {
+          "label": "1 還原誤刪資料",
+          "rect": [
+            58,
+            509,
+            115,
+            21
+          ],
+          "sourceRect": [
+            40,
+            474,
+            53,
+            33
+          ],
+          "side": "bottom",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        },
+        {
+          "label": "2 永久刪除需再次確認",
+          "rect": [
+            178,
+            492,
+            160,
+            21
+          ],
+          "sourceRect": [
+            93,
+            474,
+            83,
+            33
+          ],
+          "side": "right",
+          "gap": 2,
+          "mode": "blank",
+          "font": 15
+        }
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
